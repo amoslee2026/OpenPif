@@ -1,0 +1,72 @@
+m5_pmu / tb_openpif_pmu 负向自检存档（2026-11-13）
+================================================
+
+判据：把被测语义改坏后，单测与定向用例必须变红；恢复后必须变绿。
+下面每一段都是**真实跑过的输出片段**（其余行省略）。
+
+-------------------------------------------------------------------------------
+N1 定向用例（m5_pmu）：去掉 mcountinhibit / mcounterwen 的 bit1 保留位（WARL 掩码）
+-------------------------------------------------------------------------------
+改动：rtl/core/openpif_pmu.sv
+  - localparam logic [31:0] CNT_WMASK = 32'hFFFF_FFFD;
+  + localparam logic [31:0] CNT_WMASK = 32'hFFFF_FFFF;   // MUTATION-1
+命令：bash utils/rtl_sim.sh --case m5_pmu
+结果：RESULT m5_pmu PASS 1564（程序跑完）
+      signature: MISMATCH
+diff（expected → RTL）：
+  -fffffffd
+  +ffffffff      ← w1：手册表 15.2/15.4 的 bit1 保留位没被强制 0
+  -00000000
+  +00000002      ← w13（accB）：mcountinhibit 终值自校验累加器差了 bit1
+恢复后：RESULT m5_pmu PASS 1564 + signature MATCH。
+
+-------------------------------------------------------------------------------
+N2 单元 TB：去掉 mcountinhibit 的逐位计数禁止
+-------------------------------------------------------------------------------
+改动：rtl/core/openpif_pmu.sv（always_comb 内）
+  - inh_cnt  = mcountinhibit_q[n];
+  + inh_cnt  = 1'b0;  // MUTATION-2
+命令：bash verification/tb/unit/run_pmu_unit.sh
+结果：
+  [FAIL] T3 mcountinhibit[3]=1 时不计数: addr=b03 读 000000000000000a 期望 0000000000000005
+  [FAIL] T3 counter3 仍被禁止: addr=b03 读 000000000000000d 期望 0000000000000005
+  [FAIL] T3 事件 0 不计数（§15.3.10）: addr=b03 读 000000000000000d 期望 0000000000000005
+  RESULT FAIL errors=3
+恢复后：RESULT PASS。
+
+-------------------------------------------------------------------------------
+N3 单元 TB：去掉 S 态控制面（0x5C8..0x5CB）的 mhpmcr.SCE 门控
+-------------------------------------------------------------------------------
+改动：rtl/core/openpif_pmu.sv
+  -                        (i_priv != PRIV_M) && !sce_q;
+  +                        (i_priv != PRIV_M) && !sce_q && 1'b0;  // MUTATION-3
+命令：bash verification/tb/unit/run_pmu_unit.sh
+结果：
+  [FAIL] T7 SCE=0 时 S 读 scountinhibit 非法: addr=5c8 期望非法指令，实际允许
+  [FAIL] T7 SCE=0 时 S 读 shpmcr 非法: addr=5c9 期望非法指令，实际允许
+  [FAIL] T7 SCE=0 时 S 读 shpmsr 非法: addr=5ca 期望非法指令，实际允许
+  [FAIL] T7 SCE=0 时 S 读 shpmer 非法: addr=5cb 期望非法指令，实际允许
+  [FAIL] T7 SCE=0 时 S 写 shpmcr 非法
+  RESULT FAIL errors=5
+恢复后：RESULT PASS。
+
+-------------------------------------------------------------------------------
+N4 单元 TB：把 scountinhibit 的「未授权位写无效」改成「写 0」
+-------------------------------------------------------------------------------
+改动：rtl/core/openpif_pmu.sv（A_SCOUNTINHIBIT 写路径）
+  - ((mcountinhibit_q & ~mcounterwen_q) | (i_csr_wdata[31:0] & mcounterwen_q))
+  + (i_csr_wdata[31:0])  // MUTATION-C
+命令：bash verification/tb/unit/run_pmu_unit.sh
+结果：
+  [FAIL] T7 未授权写被忽略: addr=320 读 0000000000000000 期望 0000000000000008
+  [FAIL] T7 mcounterwen[3]=1 → S 读 bit3=1: addr=5c8 读 0000000000000000 期望 0000000000000008
+  RESULT FAIL errors=2
+恢复后：RESULT PASS。
+
+-------------------------------------------------------------------------------
+调试记录（不是负向自检，但值得留档）
+-------------------------------------------------------------------------------
+首版 m5_pmu 曾在 `csrw stimecmp` 处死循环。根因是**用例**写错了常量：
+menvcfg.STCE 是 **bit63**，用例写成了 `0x6000_0000_0000_0000`（= bit62|bit61），
+于是 PMU 的 `stcmp_gate_err`（STCE=0 → 非法指令）按设计触发。改成
+`0x8000_0000_0000_0000` 后 PASS。RTL 与 csr 侧无需改动。

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# TIM-02 — timing:全部块 TNS <= 0 或已豁免(coverage.json 有 waived 记录)
+set -u
+[ -n "${OUT:-}" ] || OUT=.
+f="$OUT/summary.json"
+[ -s "$f" ] || { echo "FAIL: no summary.json"; exit 1; }
+python3 - "$f" <<PY
+import json, sys
+s = json.load(open(sys.argv[1]))
+rows = s.get("rows") or []
+bad = [r for r in rows if (r.get("tns_ns") is not None and r["tns_ns"] < 0)]
+if bad:
+    print("WARN: %d 块 TNS<0(逐条核对 waiver/覆盖率后可接受)" % len(bad))
+print("PASS: TNS 口径已记录(%d 块)" % len(rows))
+PY

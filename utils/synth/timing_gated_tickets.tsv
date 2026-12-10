@@ -1,0 +1,36 @@
+# TIMING 门控实体的「已立案（待补 TIMING-only TB）」表：file<TAB>kind<TAB>name<TAB>ticket
+# 由 check_timing_gated_paths.py --tickets 读取；这些条目在棘轮里只打印不阻断，但必须有票。
+bpu/openpif_bpu_top.sv	ff	ras_push_q	I-590（bpu TIMING-only TB）
+bpu/openpif_bpu_top.sv	assign	ras_pop_q	I-590（bpu TIMING-only TB）
+bpu/openpif_bpu_top.sv	assign	ras_push_addr_q	I-590（bpu TIMING-only TB）
+bpu/openpif_bpu_top.sv	decl	dbg_en_q	I-590（bpu TIMING-only TB）
+bpu/openpif_bpu_top.sv	comb	dbg_en_d	I-590（bpu TIMING-only TB）
+bpu/openpif_bpu_top.sv	ff	always@1412	I-590（bpu TIMING-only TB）
+bpu/openpif_bpu_top.sv	assign	dbg_ubtb_q	I-590（bpu TIMING-only TB）
+bpu/openpif_bpu_top.sv	assign	dbg_ftb_q	I-590（bpu TIMING-only TB）
+bpu/openpif_bpu_top.sv	assign	dbg_tage_q	I-590（bpu TIMING-only TB）
+bpu/openpif_bpu_top.sv	assign	dbg_it_q	I-590（bpu TIMING-only TB）
+bpu/openpif_ras.sv	assign	chk_age_q	I-590（bpu TIMING-only TB）
+bpu/openpif_ubtb.sv	comb	du_vld_d	I-590（bpu TIMING-only TB）
+bpu/openpif_ubtb.sv	assign	du_bank_d	I-590（bpu TIMING-only TB）
+bpu/openpif_ubtb.sv	assign	du_slot_d	I-590（bpu TIMING-only TB）
+bpu/openpif_ubtb.sv	assign	du_set_d	I-590（bpu TIMING-only TB）
+bpu/openpif_ubtb.sv	ff	du_vld_q	I-590（bpu TIMING-only TB）
+bpu/openpif_ubtb.sv	assign	du_bank_q	I-590（bpu TIMING-only TB）
+bpu/openpif_ubtb.sv	assign	du_slot_q	I-590（bpu TIMING-only TB）
+bpu/openpif_ubtb.sv	assign	du_set_q	I-590（bpu TIMING-only TB）
+bpu/openpif_ubtb.sv	comb	rd_data_eff	I-590（bpu TIMING-only TB）
+core/openpif_suq.sv	comb	e_h0	I-589（SUQ TIMING-only TB）
+core/openpif_suq.sv	assign	e_h1	I-589（SUQ TIMING-only TB）
+core/openpif_suq.sv	assign	e_h2	I-589（SUQ TIMING-only TB）
+core/openpif_suq.sv	assign	e_h3	I-589（SUQ TIMING-only TB）
+core/openpif_suq.sv	comb	out0_d	I-589（SUQ TIMING-only TB）
+core/openpif_suq.sv	assign	out1_d	I-589（SUQ TIMING-only TB）
+core/openpif_suq.sv	assign	head_p1	I-589（SUQ TIMING-only TB）
+core/openpif_suq.sv	assign	head_p2	I-589（SUQ TIMING-only TB）
+core/openpif_suq.sv	assign	head_next	I-589（SUQ TIMING-only TB）
+core/openpif_suq.sv	assign	queue_empties	I-589（SUQ TIMING-only TB）
+core/openpif_suq.sv	assign	head_q	I-589（SUQ TIMING-only TB）
+frontend/openpif_fe_depth_cfg_pkg.sv	param	FE_CFG_ERR_PICK_ONLY_ONE	I-591（fe-depth 参数取值已由 TIMING 官方19/97 覆盖）
+frontend/openpif_fe_depth_cfg_pkg.sv	param	FE_CFG_IS_TIMING	I-591（fe-depth 参数取值已由 TIMING 官方19/97 覆盖）
+frontend/openpif_fe_depth_cfg_pkg.sv	param	FE_CFG_FILL_IN_REG	I-591（fe-depth 参数取值已由 TIMING 官方19/97 覆盖）

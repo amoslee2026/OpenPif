@@ -1,0 +1,18 @@
+{
+  "ip": "Pif_fp_fxp2fp_dr",
+  "module": "Pif_fp_fxp2fp_dr_64_0_1_10_5_1",
+  "params": {
+    "INT_WIDTH": 64,
+    "FRAC_WIDTH": 0,
+    "ISIGN": 1,
+    "SIG_WIDTH": 10,
+    "EXP_WIDTH": 5,
+    "USE_DENORMALS": 1
+  },
+  "widths": {
+    "a": 64,
+    "rnd_mode": 2,
+    "z": 16,
+    "status": 8
+  }
+}

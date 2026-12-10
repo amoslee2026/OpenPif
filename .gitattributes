@@ -1,0 +1,7 @@
+# append-only 台账/证据表：多分支并行时冲突用并集解（两侧行都留），避免人工取一侧删掉别人的行。
+# 适用：ST7 实验台账、评审台账、时序策略台账、任务变更表（真 append-only）。
+# 不含 goal.tsv / no_revert.tsv / timing_strategy_ledger.tsv：它们是 keyed 状态表（criterion → status），union 会把
+# 「SC-x open」与「SC-x pass」两行都留下，把冲突静默变重复 key，只有 goal_check.py 能发现。
+reports/experiment/ledger.md      merge=union
+plan/ongoing/ledger_*.tsv         merge=union
+plan/ongoing/task_changelog.tsv   merge=union

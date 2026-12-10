@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# COV-01 — timing coverage:coverage.json verdict PASS(无未豁免 uncovered)
+set -u
+[ -n "${OUT:-}" ] || OUT=.
+f="$OUT/coverage.json"
+[ -s "$f" ] || { echo "FAIL: no coverage.json"; exit 1; }
+python3 - "$f" <<PY
+import json, sys
+d = json.load(open(sys.argv[1]))
+v = d.get("verdict")
+if v != "PASS":
+    print("FAIL: verdict=%s uncovered=%d" % (v, d.get("uncovered_total") or 0))
+    sys.exit(1)
+print("PASS: uncovered=%d waived=%d" % (d.get("n_uncovered") or 0,
+                                       d.get("n_waived") or 0))
+PY

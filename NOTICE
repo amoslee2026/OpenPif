@@ -1,0 +1,121 @@
+# NOTICE — 第三方与移植内容归属
+
+本仓自研内容按 [PolyForm Noncommercial License 1.0.0](LICENSE) 授权（SPDX: PolyForm-Noncommercial-1.0.0，全文逐字保留）。
+本文件标出**不属于该范围**的内容与其原始许可证/权属；只标边界，不改写 `LICENSE`。
+逐组标注 VERIFIED（读过头部原文）/ INFERRED（按仓内 provenance 记录判定）。
+
+## 1. EEMBC CoreMark —— 2009 版权头版语料
+
+| 项 | 值 |
+|---|---|
+| 路径 | `verification/testcases/legacy/directed/m5_coremark/src/`、`…/m5_coremark_i1/src/`（各 16 文件，共 32） |
+| 权利人 | EEMBC（源码头部署名 Shay Gal-On, EEMBC） |
+| 许可证 | CoreMark License（EEMBC 随官方 release 分发的条款） |
+| 判据 | VERIFIED —— 每个 `src/` 16 文件中 6 个带 `EEMBC(R) and CoreMark(TM), Copyright (C) 2009 … All rights reserved` 头部（`core_{list_join,main,matrix,state,util}.c` + `coremark.h`，两目录同名同构）；`core_portme.c/.h`（头部 `Legal: TODO!`）、`crt0.S` 与本仓 `portme_glue.c` 是本仓 port 胶水；余下 6 个（`config.h`、`config_A280.h`、`datatype.h`、`timer.h`、`uart.h`、`vtimer.h`）无 EEMBC 头，是本仓移植脚手架 |
+
+商标：`COREMARK` 为 EEMBC 注册商标（Ser. No. 85/487,290）。仓内只以「benchmark
+用例语料」身份出现，不以该商标标识本仓或其衍生。
+
+## 2. EEMBC CoreMark —— 2018 Apache-2.0 重标版语料
+
+| 项 | 值 |
+|---|---|
+| 路径 | `verification/testcases/directed/pmu_prof/src/coremark/`（8 文件） |
+| 权利人 | Embedded Microprocessor Benchmark Consortium (EEMBC) |
+| 许可证 | Apache-2.0（文件头 SPDX 声明） |
+| 判据 | VERIFIED —— 6 个源码头行为 `Copyright 2018 … (EEMBC)` + `Licensed under the Apache License, Version 2.0`；`LICENSE.md` 为 EEMBC Acceptable Use Agreement 全文副本 |
+
+## 3. EEMBC CoreMark-Pro port 与二进制
+
+| 项 | 值 |
+|---|---|
+| 路径 | Pro 语料：`testbenchs/coremark-pro/port/`、`testbenchs/coremark-pro-llm/`、`testbenchs/coremark-pro-official/`。经典 CoreMark 语料（10 iterations）不在此组：`testbenchs/coremark-asm9/`、`testbenchs/coremark-asm10/` 的 `coremark-10.elf` 与 `testbenchs/coremark-xpack-i10/coremark-10.{dump,map,elf}` 属经典 CoreMark（按第 1/2 组的 EEMBC 语料计），`models/model_v2/cmd/coremark/testdata/*` 同理 |
+| 权利人 | EEMBC |
+| 许可证 | EEMBC Benchmark License Agreements（port 层 `th_al.c` / `th_cfg.h` 头部为 `(C) 2014 EEMBC(R). All rights reserved`） |
+| 判据 | VERIFIED（头部原文） |
+| 派生产物 | 仓内 4 个 Pro `.elf`（`coremark-pro.elf`、`lin-perf.elf`、`par-perf.elf`、`sha-perf.elf`）是本语料在 OpenPif 上的编译结果；另 **6 个**经典 CoreMark `.elf`（`coremark-asm9`/`coremark-asm10` 各 1 + `coremark-xpack-i10/coremark-10.elf` 1 + `models/model_v2/cmd/coremark/testdata` 3）属经典 CoreMark 语料，按第 1/2 组计。另：`coremark-xpack-i10/coremark-src` 曾是一条 `160000` gitlink（本地 CoreMark 源树，仓内无 `.gitmodules`），2026-12-09 开源审计中已移出仓（`.gitignore` 排除），构建脚本改用 `COREMARK_SRC` / `ASM_SRC` 环境变量指向仓外源树 |
+
+> 补充（2026-12-09 开源审计）：`coremark-asm9/`、`coremark-asm10/` 的 `.S` 内核汇编与
+> `state_dfa.c` 是对 EEMBC `coremark/core_state.c` 等算法的**本仓手写重写**（头注自述
+> "as3/asm10 内核、DFA of coremark/core_state.c is unchanged"、"LLM-written CRC"），
+> 非 EEMBC 源码原文；连同构建/记分脚本一并按本仓 port 胶水看待（构建时需本地另有的
+> CoreMark 源树不随仓分发）。
+
+同族的 CoreMark 构建/记分脚本（`testbenchs/coremark-asm*/build*.sh`、
+`coremark-pro-official/{build.sh,score.py}`）由本仓编写（INFERRED），但引用
+EEMBC 语料与结果口径；构建时需本地另有的 CoreMark 源树**不随仓分发**。
+
+## 4. T-Head `ct_pmp_*` RTL（Apache-2.0）
+
+| 项 | 值 |
+|---|---|
+| 路径 | `designs/openpif-pmp-smoke/{rtl,code/design/rtl}/`（每份 6 个 `.v`） |
+| 权利人 | T-Head Semiconductor Co., Ltd.（上游 `T-Head-Semi/openopenpif`，commit `b91c909`，2024-06-28） |
+| 许可证 | Apache-2.0（上游 `LICENSE`） |
+| 判据 | VERIFIED —— 两份拷贝各 5 个 `.v` 带 `Copyright 2019-2021 T-Head Semiconductor Co., Ltd.` + Apache-2.0 声明（第 6 个 `pmp_pa_width.v` 是本仓自建包装，只注入 `PA_WIDTH` 宏，无版权头）；`designs/openpif-pmp-smoke/README.md` 记录来源 `T-Head-Semi/openopenpif@b91c909` 原样复制 |
+
+该目录整体（lint/flow/netlist 报告等派生产物）都是这份 RTL 的工具链冒烟证据，
+不进入 `rtl/` 交付物（仓 `AGENTS.md`「输入边界」）。
+
+## 5. Babel 工具链移植层（`.omp/skills/` + `scripts/pd/`）
+
+| 项 | 值 |
+|---|---|
+| 路径 | `.omp/`（311 文件：skills 264 + commands 20 + hooks 9 + schemas 8 + agents 5 + scripts 2 + extensions 1 + 其他 2〔`config.yml` `no-auto-commit`〕）、`scripts/pd/`（10 文件） |
+| 权利人 | 原 Babel 项目（`scripts/pd/README.md` 自标 `tags: [pd, …, vendored]`） |
+| 许可证 | **未在仓内声明** —— 上游 `babelpro-pd` 目录不含 LICENSE 文件 |
+| 判据 | VERIFIED（无许可证文件、vendored 标签）/ 权属状态 UNKNOWN |
+
+按用户 2026-12-09 裁决（开源准备问答）：这组目录**随仓发布并原样标注**，不以本仓
+PolyForm NC 覆盖；即它们对下游只是「readable but not granted」—— 可阅读、可复现流程，
+不随 `LICENSE` 获得再授权。仓内 `.md` 文档中的 T-Head/C920 提及（`spec/`、
+`utils/`、`verification/tb/vendor/` 等）是描述性引用，非第三方代码。
+
+## 6. RISCOF / riscv-arch-test ACT4 core config（Apache-2.0 派生）
+
+| 项 | 值 |
+|---|---|
+| 路径 | `config/act/cores/openpif/openpif/`（`sail.json`、`link.ld`、`rvmodel_macros.h` 为派生件；同目录 `openpif.yaml`、`test_config.yaml`、`run-openpif.sh`、`run_cmd.txt` 为本仓自建）+ `verification/testcases/riscv/act4/link.rvtest4k.ld` |
+| 权利人 | 上游 `riscv/riscv-arch-test`（commit `862421d`，2026-11-12）核心配置族；`sail.json` 文件头保留 `Copyright (c) 2026, Harvey Mudd College` |
+| 许可证 | Apache-2.0（`sail.json` / `link.ld` 文件头 SPDX 声明；上游 `COPYING.APACHE`） |
+| 判据 | VERIFIED —— `sail.json` 与上游 `config/cores/c910/c910-openc910/sail.json` 仅 38 行非注释差异且保留 HMC 版权头；`link.ld` 仅 10 行非注释差异并逐字保留上游注释句；`rvmodel_macros.h` 的 `RVMODEL_DATA_SECTION` 宏体与上游模板逐字一致；`link.rvtest4k.ld` 相对本仓 `link.ld` 只加 `. = TEST_BASE + 0x2000;`（本仓 `link.ld` 为其直接母本）。ACT4 语料与框架均**不随仓分发**（语料 246 个 ELF 落仓外 `refs_tools/`；`.gitignore` 排除 `verification/testcases/**/*.elf`） |
+
+> Apache-2.0 §4 备注：本组与第 4 组均为 Apache-2.0 派生，全文已随仓根 `COPYING.APACHE`
+> 落地；仓内全文副本另有 `verification/testcases/directed/pmu_prof/src/coremark/LICENSE.md`
+> （EEMBC Acceptable Use Agreement，供第 2 组）。剩余项：`link.ld` / `link.rvtest4k.ld` 的
+> 版权行为 `Copyright (c) 2026`（无权利人，上游 HMC 署名被删），开源导出前应回填上游权利人署名。
+
+---
+
+### 归属边界之外的仓内资产（自研，归本仓 PolyForm NC）
+
+`rtl/`、`spec/`（本仓撰写：对 T-Head R3S1 用户手册 Rev.11 的**事实性规格抽取与页码锚点
+引用**，2084 处 `PDF pNN`，无手册正文段落复制；例外见下方 spec/ 边界注记）、`verification/`
+（第 1/2/3 组语料与其驱动脚本除外；`testcases/riscv/` 为第 6 组配置族的执行链）、
+`models/iss/`、`models/model_v2/`（CoreMark port 除外）、`utils/`、`guides/`、
+`synth/`、`designs/openpif/`、`reports/`、`tests/`、`README.md`、`AGENTS.md`；
+`config/` **除第 6 组三件派生**（`config/act/cores/openpif/openpif/{sail,link,rvmodel_macros}`
++ `verification/testcases/riscv/act4/link.rvtest4k.ld`）外的 ACT4 core 配置与 4 个 `*.sh`。
+
+> spec/ 边界注记：`spec/design/bitfield_ocr.md`（厂商手册附录 C 图 19.1–19.44 位域图的
+> OCR 文本层，原样列出）与 `spec/ip/mxstatus_bitmap.md`（图 19.28/18.27 位图机器还原）
+> 是厂商手册内容的机器抽取/派生，权属随原手册、不随本仓 PolyForm NC；其余为短引/事实汇编
+> （`research/hp_cores_survey.md`、`ooo_refactor/xiangshan_reference.md` 等），已在文内标注来源。
+
+> 另：`wiki/`（自建协议/CBB/codingstyle 笔记）2026-12-09 已迁移（`.gitignore`
+> `/wiki/`），不随仓上传，故整体不列入本清单。
+
+### 复核记录
+
+- 2026-12-09 建立：随项目开源准备（GitHub）落 `LICENSE`（PolyForm NC）与本 `NOTICE`；
+  前**五组**边界由文件头原文核实。仓内命中 `EEMBC|CoreMark(TM)` 关键字的非 `.md` 文件
+  共 36 个，其中带 CoreMark 头部原文的源码头 18 个（legacy 两语料各 6 + pmu_prof 6，
+  均为 `core_*.c` + `coremark.h`），另有 `testbenchs/coremark-pro/port/` 两文件的
+  `(C) 2014 EEMBC(R)` 声明头；每组均已逐一定位。
+- 2026-12-09 开源法律审计（GitHub 发布前）：三 scout 并行按 git-tracked 口径复核剩余目录，
+  新增**第 6 组**（`config/act/` ACT4 core config，Apache-2.0 派生自 riscv-arch-test@862421d，
+  `sail.json` 保留 Harvey Mudd College 版权头），并修正：§3 经典 CoreMark ELF 实为 **6 个**
+  （补 `coremark-xpack-i10/coremark-10.elf`）+ asm/asm10 内核为本仓重写声明、`config/` 自研边界
+  收窄至第 6 组三件之外（`/wiki/`）、`spec/` 边界注记（`bitfield_ocr.md`
+  / `mxstatus_bitmap.md` 为手册位图 OCR/派生）。审计确认 `models/`、`designs/`、`config/`（余下）、
+  仓根散件（`.gitattributes`/`.serena/`/`idea/`）均本仓自研，无第三方源码随仓。

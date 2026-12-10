@@ -1,0 +1,12 @@
+{
+  "ip": "Pif_lzd",
+  "module": "Pif_lzd_64",
+  "params": {
+    "A_WIDTH": 64
+  },
+  "widths": {
+    "a": 64,
+    "enc": 7,
+    "dec": 64
+  }
+}

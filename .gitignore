@@ -1,0 +1,271 @@
+
+# Go ISS 产物
+# Python
+# omp 会话运行记录（运行时产物）
+# testcase 编译产物（build.sh 生成；hex/expected 入库）
+# 仓外参考语料（开源 RTL 克隆 + ISA 手册 + golden 参考模型，第三方 git 史与大数据，不入库）
+# 厂商交付包（含 RTL，按 AGENTS.md 输入边界不得作为设计输入；678 MB，不入库）
+# 厂商原始手册 PDF（大二进制 >5MB，仅本地保留；SHA256 见 inputs_docs/README.md）
+# 生成物 / 运行产物（不入库）
+# 编辑器 / 本机
+*.def
+*.gds
+*.pyc
+*.spef
+*.swp
+*.tar.gz
+.DS_Store
+.omp/session_summaries/
+.omp/.tmp/
+.venv/
+.vscode/
+*_R2S1P6_release*/
+__pycache__/
+designs/*/.handoff/closed/
+designs/*/.trace-root/
+designs/*/coverage.json
+designs/*/flow/*/pr/.flag/
+designs/*/flow/*/pr/.lock_*
+designs/*/flow/*/pr/datain/*.syn.v
+designs/*/flow/*/pr/datain/simv*
+designs/*/flow/*/pr/dataout/
+designs/*/flow/*/pr/dbs/
+designs/*/flow/*/pr/log_*/
+designs/*/flow/*/pr/rpt/
+designs/*/flow/*/pr/rpt_*/
+designs/*/gdsii/
+designs/*/pd/
+designs/*/rtl/csrc*/
+designs/*/sim_results/
+designs/*/sta/
+designs/*/synth/
+designs/*/tb/generated/
+designs/*/test_report.json
+designs/openpif/hardip/sram/**/*.db
+designs/smoke/
+docs/isa-manual/
+inputs_docs/*.pdf
+models/iss/bin/
+models/iss/coverage.out
+models/iss/testdata/*.sig.out
+logs/
+vendor_tb/
+# 厂商用例语料的开发用符号链接（run_vendor_tb.sh 需要，非仓内资产）
+vendor_tb
+refs/
+reports/verification/*.md
+# 本任务的覆盖证据必须随仓（ignore 规则是给临时评审稿的）
+!reports/verification/isa_cov_baseline.md
+!reports/verification/official_ext_run.md
+# 长期基线报告（非每日机器生成）要入库：显式反忽略
+!reports/verification/verilator_speed.md
+temp/
+verification/testcases/**/*.bin
+verification/testcases/**/*.elf
+# CoreMark / CoreMark-PRO 仿真资产（原 testcases/perf/*，2026-12-08 迁至 testbenchs/）
+testbenchs/**/*.bin
+testbenchs/**/*.elf
+# 计分判据的固定 ELF（sha256 必须可核对；用户 2026-12-02 D-CM-01）：显式反忽略
+!testbenchs/coremark-asm9/coremark-10.elf
+# asm10 探索夹具（性能上限实验，不进交付判定）：同样需要 sha256 可核对
+!testbenchs/coremark-asm10/coremark-10.elf
+# 2026-12-10：基准 ELF 随仓发布（体积合计 <3 MB，用于复现性能数字）
+!testbenchs/**/*.elf
+# 2026-12-09 开源审计清理：coremark-xpack-i10 下的本地 CoreMark 源树
+testbenchs/coremark-xpack-i10/coremark-src/
+verification/testcases/**/*.tmp
+traceability/
+uv.lock
+wt/
+
+# 块级综合的 DC 中间产物（网表/work/单元清单体积大，只保留 area/timing/qor 报告与 summary）
+reports/experiments/synth/**/*.syn.v
+reports/experiments/synth/**/work/
+reports/experiments/synth/**/report_cell.rpt
+reports/experiments/synth/**/analyze.rpt
+reports/experiments/synth/**/elaborate.rpt
+reports/experiments/synth/**/filelist.expanded.f
+reports/experiments/synth/**/*.log
+
+# 仿真 / 综合工具在仓根生成的副产物（不入库，2026-11-14 清理后固化为忽略规则）
+xcelium.d/
+obj/
+.Xil/
+# 本机 VCS 本地构建产物（utils/vcs_local.sh 默认落 /tmp，但手工在仓根跑 vcs 会生成这些）
+csrc/
+simv.daidir/
+*.daidir/
+ucli.key
+AN.DB/
+work.lib++/
+.omp/.adaptive/
+# tb/unit/decode 的 go build 产物（`go build ./...` 会落在包目录）
+tb/unit/decode/tbdecode
+
+# 新核 unit 用例的编译生成物（源 .S + link.ld + .hex 入库，bin/elf 不入）
+verification/tb/unit/**/*.bin
+verification/tb/unit/**/*.elf
+
+# 移植自 newtest：unit TB 的 per-agent 编译目录（构建产物，不入库）
+verification/tb/**/build*/
+verification/tb/core/build/
+verification/tb/core/__pycache__/
+/verification/testcases/legacy/build/
+
+# 根目录散落产物（2026-11-24）
+/MMU2_*.log
+/run_case.report
+/build/
+/local/
+/reports/coverage/
+
+# 会话归档（agent review 产物，不入库）
+.omp/.review/
+
+# testcase 编译产物（build.sh 生成）
+verification/testcases/**/build/
+
+# ---- worktree/根目录构建产物（2026-12-02）------------------------------------------------
+# 根因：`dc_synth.sh --out` 接受相对 worktree 根的**裸名**，于是 agent 在树根留下
+# `TIMING-c2/`、`RVV-RN-A/` 这类目录 ⇒ worktree 永远"脏"，`git worktree remove` 拒绝、
+# 判据「clean+merged 才可回收」永远不成立。根锚定后这些不再污染 status。
+/TIMING-*/
+/PERF-*/
+/RVV-RN-*/
+/dc_run-*/
+/blk-*/
+/obj-*/
+# 工具链产物
+*.vcd
+*.fst
+*.vpd
+*.fsdb
+__pycache__/
+# dc_synth.sh 裸名 --out 落在树根的临时目录（如 t-rename-base/）
+/t-*/
+# 块级 DC 裸名 --out 产物（mc_mc16 是 utils/sta/run_signoff_sta.sh 的缺省网表，本地保留、不入库）
+/mc_*/
+/mc[0-9]*_jq*/
+
+# 根目录单文件副产物（2026-12-02 清理）
+/coverage.dat
+/obj_dir/
+/.ruff_cache/
+/mnemopi.db
+
+# skill 工作区机器产物（AGENTS.md：designs/<name>/ 为移植 skill 的工作区，非交付源）
+/designs/*/lint/
+/designs/*/sim_results/
+/designs/*/synth/
+/designs/*/sta/
+/designs/*/pd/
+/designs/*/verif/
+/ucli.key
+
+# ledger_append.sh flock 锁文件（不要入库）
+plan/ongoing/*.tsv.lock
+
+# research artifacts (it-websearch/it-fetch 落盘，不入库)
+search_results/
+fetch_results/
+
+# 临时构建日志（full-core compile 等）
+/build.log
+/compile.log
+
+# ---- P0 取消跟踪配套（2026-12-08 dirorg 整改）：可再生/大体积运行产物，本地保留不入库 ----
+# flow env：由 submit_dc.sh / submit_pr.sh 从 .omp/skills/*/config/*.env.example 再生
+designs/*/flow/*/dc/*.env
+designs/*/flow/*/pr/*.env
+# SRAM 编译器二进制产物
+designs/*/hardip/out/**/*.db
+# rtl_manifest.sh 生成物（bash utils/rtl_manifest.sh 可再生）
+spec/design/rtl_hierarchy.json
+# 带时间戳的 signoff 运行日志与大报告（小报告与 summary.tsv 仍入库）
+reports/experiment/**/*.log
+reports/experiment/**/drc.rpt
+reports/experiment/**/check_design.rpt
+reports/experiment/**/check_timing*.rpt
+reports/experiment/**/ports_unconstrained.rpt
+reports/experiment/**/area.rpt
+# documentation sources (not part of the published tree)
+/docs/
+# internal knowledge notes (not part of the published tree)
+/wiki/
+
+# ---- build artifacts ----
+*.o
+*.a
+*.so
+*.d
+*.gch
+*.pyo
+*.gcda
+*.gcno
+*.gcov
+*.wlf
+*.svf
+*.ddc
+CMakeCache.txt
+CMakeFiles/
+.ninja_*
+.pytest_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+# 任意深度的构建目录（Verilator/VCS/DC/CMake 均适用）
+build/
+build-*/
+obj-*/
+csrc/
+simv/
+simv.daidir/
+# temp/ 现为指向 ${TMP_ROOT}/temp 的符号链接（用户 2026-12-08 指令）
+/temp
+/temp/
+# logs/refs 现为指向 ${TMP_ROOT} 的符号链接（2026-12-08 精简）
+/logs
+/refs
+# synth 生成物（gen_filelist.py 可再生；不遮蔽 synth/openpif_core_top 等已跟踪目录）
+/synth/openpif_st_fwd/
+# planning ledgers (not part of the published tree)
+/plan/
+# ---- local long-term memory / knowledge base ----
+/mnemopi.db
+/mnemopi.db-journal
+/.mnemopi/
+.serena/memories/
+.serena/cache/
+.serena/project.local.yml
+.omp/memory/
+.omp/.memory/
+.omp/mnemopi/
+*.mnemopi
+# ---- 综合/生成的临时输出（agent 运行目录，不入库；2026-12-08）----
+/designs/robtail-*
+/designs/synth-bu-*
+/designs/*/wrappers/
+/reports/experiment/signoff_sta/
+
+# ---- 本地真实运行环境（真实主机/账号/路径，不入库；模板见 .env.example）----
+/.env.openpif
+/.env
+/.env.local
+!/.env.example
+
+# idea drafts are local-only
+/idea/
+
+# only the root README is published
+/**/README.md
+!/README.md
+
+# frozen bottom-up tree (local worktree)
+/designs/bu-frozen-tree
+
+# agent instruction file is local-only
+/AGENTS.md
+
+# leak scanner patterns stay local (contain literal markers)
+/.publish/leak-patterns.txt
+/.publish/leak-rules.json

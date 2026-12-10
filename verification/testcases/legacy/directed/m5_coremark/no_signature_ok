@@ -1,0 +1,7 @@
+m5_coremark 是性能跑分用例（CoreMark），不是功能对拍用例。
+
+判据不是寄存器/内存 signature，而是**程序自判**：`portme_glue.c` 在 `main()` 末尾把
+`total_errors == 0 ? 1 : (1<<16 | err)` 写到 tohost(0x8000_2000)，harness 见 tohost==1 即 PASS。
+
+因此本用例不需要 expected.txt；`[vcs] signature: NO-EXPECTED` 属预期状态。
+性能口径见 plan/ongoing/goal.tsv#SC-1-11 与 verification/testcases/directed/m5_coremark/README.md。

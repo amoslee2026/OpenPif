@@ -1,0 +1,3 @@
+# latch waiver registry — spec/design/guidelines/logic_implementation_guideline.md §3 latch 条款 3 / §9（逐实例核对）
+# 空清单 = 当前无任何已批准的 intentional latch。登记格式（TSV，# 为注释）：
+# file<TAB>instance_or_signal<TAB>owner<TAB>reason<TAB>review_date

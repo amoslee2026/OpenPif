@@ -1,0 +1,3 @@
+# CoreMark-PRO official-protocol log (QY920HP RTL, Verilator, scoring freq 2500000000 Hz)
+# generated 2026-12-08T14:23:04 ; source <repo>/logs/rtl_core/cmpofficial
+# NOTE: -i1 单次采样；中位数取该单次样本（官方要求 3 次），见报告 §9 偏差清单

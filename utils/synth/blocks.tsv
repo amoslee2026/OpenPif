@@ -1,0 +1,39 @@
+# block	top	period_ns	target_ghz	fmax_ghz_min	fmax_ghz_max	arrival_ns	required_d_ps	slack_ps	gap_ps	levels	cells	area_um2	dc_mc	cores_actual	defines	base_sha	evidence
+# 列语义（2026-12-09 补注）: `block`=目录/块名，`top`=模块名；两列不同名属正常（rob→openpif_retire）。
+#   同一块多行靠 `base_sha` 区分配方（rename 在 :9 95432856a 与 :30 af7658e32 是两代树）。
+#   单位: `slack_ps`/`gap_ps`/`required_d_ps` 一律为 **ps**（负=违例；-115.6 即 -115.6 ps，
+#   不是 -0.1156 ns；ns 原值见 evidence）；`arrival_ns` 为 ns。无 `slack_ns` 列。
+#   `fmax_ghz_min` 一律写数值，**不要写 `>=2.5`**（历史 csr/l2 行的 `>=` 视为 2.500）；
+#   换算: fmax = 1/(period_ns + |slack_ps|/1000)。
+#   MET 判据: 每行都有 slack（csr/lsu 亦有），统一用 slack_ps>=0；fmax 仅作展示。
+#   本轮 8 块 ddc 对应冻结树 `af7658e32` / rtl_fp `aea28d8e`；main 已推进至 `5b6f3a85b`，
+#   块级 ddc 不随 main 重跑（taken2、BPU 两杆回退等改动未参与块级综合）。
+st_fwd	openpif_st_fwd	0.4	-	-	-	0.290	-	-	-	-	-	-	-	-		-	lsurework_ring 2 拍转发（26 级）；job 见 I-6xx；rtl_fp 76187174/块级 parse-only job 561760（0.667 ns，私有根 decsv2，dc_qor valid=true）
+bpu	openpif_bpu_top	0.4	-	-	-	0.380	-	-	-	-	73417	-	-	-		-	main 2fb2d516；job 531598（dcblk 共享根，待私有根复证）
+rename	openpif_rename_top	0.4	-	-	-	0.437	-	-	-	-	-	-	-	-		-	P1-only DC 531770（待私有根重测，FtqLedger）
+mdu	openpif_mdu_top	0.4	-	-	-	0.440	-	-	-	-	29141	-	-	-		-	job 531610/531951；div 家族 critical（mul 族 0.43 由探针取）
+frontend	openpif_fetch_top	0.4	-	-	-	0.560	-	-	-	-	147560	-	-	-		-	job 531323/531617（flop 0.55）；pre-int 同值
+fetch	openpif_fetch_top	0.400	2.5	1.587	-	0.560	-	-230.0	231.5	28	150179	12219.0	8	8		95432856a	target-2p5g；compile@400；job 575495；WNS -0.230
+fetch	openpif_fetch_top	0.667	1.5	1.4993	1.6	0.595522	595.525	0.003	-	45	147655	12288.1	8	8		c3434df7f	legacy；job 561755；rtl_fp f701614cda1a；history 1.5GHz
+bpu	openpif_bpu_top	0.400	2.5	2.174	-	0.390	-	-60.0	61.5	41	74460	8051.7	8	8		95432856a	target-2p5g；compile@400；job 576215；WNS -0.060
+bpu	openpif_bpu_top	0.667	1.5	1.4993	2.5	0.606349	606.380	0.030	-	41	70362	8865.9	8	8		c3434df7f	legacy；job 561765；rtl_fp f701614cda1a；history 1.5GHz
+rename	openpif_rename_top	0.400	2.5	2.174	-	0.410	-	-60.0	81.5	34	240977	19017.0	8	8		95432856a	target-2p5g；compile@400；job 576557；WNS -0.060
+rename	openpif_rename_top	0.667	1.5	1.4993	2.5	0.579484	579.488	0.004	-	39	229342	17682.0	8	8		c3434df7f	legacy；job 561772；rtl_fp f701614cda1a；history 1.5GHz
+l2	openpif_l2_top	0.400	2.5	>=2.5	-	0.330	-	0.0	1.5	20	66334	8676.2	8	8		dc6a59b46	target-2p5g；compile@400；job 567573；WNS 0.000
+l2	openpif_l2_top	0.667	1.5	1.4993	2.5	0.607955	608.314	0.358	-	23	64472	8954.9	8	8		c3434df7f	legacy；job 562669；rtl_fp f701614cda1a；history 1.5GHz
+exec	openpif_exec_top	0.400	2.5	>=2.5	-	0.250	-	80.0	-78.5	9	28632	2715.4	8	8		95432856a	target-2p5g；compile@400；job 577484；WNS 0.080
+exec	openpif_exec_top	0.667	1.5	2.5	None	0.250724	600.755	350.031	-	9	28632	2714.9	8	8		c3434df7f	legacy；job 562676；rtl_fp f701614cda1a；history 1.5GHz
+mdu	openpif_mdu_top	0.400	2.5	2.000	-	0.440	-	-100.0	111.5	12	29530	2921.3	8	8		95432856a	target-2p5g；compile@400；job 575318；WNS -0.100
+mdu	openpif_mdu_top	0.667	1.5	1.4993	2.5	0.598281	598.308	0.027	-	27	28801	3000.4	8	8		c3434df7f	legacy；job 562687；rtl_fp f701614cda1a；history 1.5GHz
+mmu	openpif_mmu_top	0.400	2.5	>=2.5	-	0.330	-	0.0	1.5	12	35211	3681.7	8	8		2ab450fc2	target-2p5g；compile@400；job 577772；WNS 0.000
+mmu	openpif_mmu_top	0.667	1.5	1.4993	2.5	0.599284	599.527	0.243	-	46	33086	3574.7	8	8		c3434df7f	legacy；job 562639；rtl_fp f701614cda1a；history 1.5GHz
+bus	openpif_bus	0.400	2.5	>=2.5	-	0.330	-	0.0	1.5	15	526	51.4	8	8		2ab450fc2	target-2p5g；compile@400；job 577639；WNS 0.000
+bus	openpif_bus	0.667	1.5	1.4993	2.5	0.490343	601.913	111.570	-	19	459	48.9	8	8		c3434df7f	legacy；job 562643；rtl_fp f701614cda1a；history 1.5GHz
+rob	openpif_retire	0.400	2.5	2.174	-	0.410	-	-60.0	81.5	43	118557	8659.9	8	8		c3434df7f	target-2p5g；compile@400；job 562992；WNS -0.060
+fpu	openpif_fpu_top	0.400	2.5	1.852	-	0.470	-	-140.0	141.5	7	96419	10477.3	8	8		c3434df7f	target-2p5g；compile@400；job 563103；WNS -0.140
+csr	openpif_csr	0.400	2.5	>=2.5	-	0.330	-	0.0	1.5	14	13303	1623.3	8	8		c3434df7f	target-2p5g；compile@400；job 563437；WNS 0.000
+lsu	openpif_lsu	0.400	2.5	2.325	-	-	-	-33.25	-	-	-	118792.7	8	8		92346452f	target-2p5g 400ps；medium 口径 log-derived（所有 medium 跑均 wall-killed 于 compile 尾，无 timing.rpt）；post 92346452f 最强读数 WNS -33.25 / area 118792.7（job 605298 med3，8h wall，7h57m 优化 log，rule 384.9，WNS 至 wall 仍缓降 33.83@5h→33.25@7h57m 未完全收敛）；med2 5h -33.84/120804.9 (job 605187)；pre -34.02/119125.2 (job 605165 med, 5h, rule 378.7 flat)；ΔWNS≈+0.2~0.8ps@5h matched elapsed（timing-neutral，±1ps 噪声内；med3 33.25 为 8h 深度优化结果不可与 pre 5h 直接比）；Δarea ≤5% met（med3 118793 vs pre 119125 = -0.3%，扇出削减拥塞改善）；guaranteed parsed report = job 605555 med4（rroot lsu2med4，**12h wall** 720min，21:05 到期，md5 b0e6c977 verified）；critical cone VERIFIED = rename/dispatch alloc index-compare → LQ/SQ shadow-flop D（post 161 rows 100% alloc-write：rpp/seqq/dstp/sq_va/robt/dstp2，tag-compare vld/rpw=0；rpp 经 7-bit index compare 写 const-0）
+issue	openpif_issue_top	0.400	2.5	UNKNOWN	-	-	-	-	-	-	-	-	8	8		c3434df7f	target-2p5g；UNKNOWN；fast 400 job 577990 超 3h wall 门未出数（full 档 14h+ 未收敛）
+bpu	openpif_bpu_top	0.400	2.5	1.938	-	0.4456	330.0	-115.6	-	49	76369	9286.121	8	8		af7658e32	bottom-up 冻结树 af7658e32 (rtl_fp aea28d8e)；job 644690；RUN_TAG=bu-final；含 BPU_V2_DELIVER_TAKEN2（cd082c064）；基线 :9 job576215 -60.0 ps（Δ-55.6 ps）、area +15.3%（其中 +14.8% 早于 taken2，见 642069/22762e05 cells75645/area9247.20）
+l2	openpif_l2_top	0.400	2.5	2.500	-	0.3435	343.5	0.0	-	22	65344	8585.568	8	8		af7658e32	bottom-up 冻结树 af7658e32 (rtl_fp aea28d8e)；job 644692；RUN_TAG=bu-final；同参 wrapper（MSHR/AR 64B 对齐 2eaa9ec46）；基线 :13 job567573 0.0 ps/cells66334/area8676.2
+fetch	openpif_fetch_top	0.400	2.5	1.696	-	0.5081	338.2	-189.9	-	55	159874	13131.172	8	8		af7658e32	bottom-up 冻结树 af7658e32 (rtl_fp aea28d8e)；job 644689；RUN_TAG=bu-final；含 cd082c064 frontend 102 行；vs :7 job575495 -230.0 ps（该基线 base 95432856a，非同配方）⇒ +40.1 ps；vs 同配方 642068/22762e05 -177.0 ps ⇒ -12.9 ps（taken2 代价）

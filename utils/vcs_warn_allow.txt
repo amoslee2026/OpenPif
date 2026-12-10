@@ -1,0 +1,17 @@
+# VCS 告警放行清单（utils/vcs_warncheck.py 消费）
+#
+# 格式：`CODE  位置正则`   `#` 之后是理由。命中即从 fatal/suspicious 里移出，
+# 但仍会列在 warncheck 报告的「已显式放行」段——**放行必须是显式的、带理由的**。
+# 新增条目要求：确认为无损（有依据），否则修 RTL/脚本，不要加在这里。
+#
+# 当前**没有**放行项（空清单）。新增一条前先确认：改成修 RTL/脚本更贵，且有证据无损。
+#
+# 历史（已消，不要重新加）：
+#   IPDW  rtl/lsu/openpif_lsu.sv  "Second declaration for identifier 'gf' ignored"
+#         —— g_fwd/g_ov_fw 两处 genvar 重名；2026-11-24 由 AmoByteSet 把 g_ov_fw 的内联
+#            genvar 改成 gv_ov 后该告警消失（VCS 复跑：fatal 0 / allowed 0）。
+#
+# 备查：以下告警当前只落在 suspicious/info（不阻塞），若要收紧 `--strict` 需先评估
+#   SIOB        rtl/gen/Pif_fp_fp2fp_dr/**            # 厂商生成代码的常量位选
+#   ENUMASSIGN  rtl/exec/openpif_branch.sv:70          # `exc_cause_o = '0`（0 不是枚举常量）
+#   TBIFASL     rtl/exec/mdu/openpif_mul.sv:210..236   # 乘法器 always 块内调 task

@@ -1,0 +1,4 @@
+# 家族清单：<name> <path-regex>（P2）
+rob	u_rob
+freelist	u_freelist
+fl_int	u_fl_int

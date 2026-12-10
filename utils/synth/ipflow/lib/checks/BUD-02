@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# BUD-02 — 预算:降级次数已记录且每块有判据(budget_earlystop.tsv 存在)
+set -u
+[ -n "${OUT:-}" ] || OUT=.
+f="$OUT/budget_earlystop.tsv"
+sg="$OUT/summary.json"
+[ -s "$f" ] || { echo "PASS: 无降级判据文件(未触发早停)"; exit 0; }
+python3 - "$f" "$sg" <<PY
+import json, sys
+es, sg = sys.argv[1], sys.argv[2]
+rows = [l for l in open(es, encoding="utf-8") if l.strip()]
+deg = 0
+if __import__("os").path.isfile(sg):
+    try:
+        s = json.load(open(sg))
+        deg = s.get("budget", {}).get("degraded_count") or 0
+    except Exception:
+        pass
+if deg and not rows:
+    print("FAIL: degraded=%d 但无判据行" % deg)
+    sys.exit(1)
+print("PASS: earlystop_rows=%d degraded=%d" % (len(rows), deg))
+PY

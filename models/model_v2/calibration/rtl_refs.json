@@ -1,0 +1,33 @@
+{
+  "note": "RTL reference points for the Go model's cycle counts.  A row is only comparable to a model run when comparable_model_cfg names an existing model preset AND the ELF sha matches; otherwise the model must report label=no_rtl_equivalent and must not imply comparability.  This table is a record, never a multiplier.",
+  "refs": [
+    {
+      "id": "rtl-main-2026-11-19-hp10",
+      "tree": "v2 RTL main",
+      "rtl_commit": "7f3eeadc",
+      "rtl_cfg": "parallel 8-way L1I tag word + WAY_PRED_EN=1; BPU_V2=1 (BTB_2SLOT=0); ROB_INFLIGHT_MAX=128; MDP disabled, STORE_ORDER gate; loop buffer not armed (mhint.LPE=0)",
+      "model_cfg": "openpif_cand_b",
+      "comparable_model_cfg": "openpif_rtl_mirror",
+      "elf": "coremark-hp10",
+      "elf_sha256": "50f3828b150d303de60facdbbcc59a3538c3c40d8d21a8e3ec3d2bed43ef7732",
+      "cycles": 2982021,
+      "retired": 2992051,
+      "crc_ok": true,
+      "source": "RTL PMU full run, Verilator, +mem_latency=1; run after tag+pred merge (main tree at 7f3eeadc)"
+    },
+    {
+      "id": "rtl-main-2026-11-19-i1",
+      "tree": "v2 RTL main",
+      "rtl_commit": "7f3eeadc",
+      "rtl_cfg": "parallel 8-way L1I tag word + WAY_PRED_EN=1; BPU_V2=1 (BTB_2SLOT=0); ROB_INFLIGHT_MAX=128; MDP disabled, STORE_ORDER gate; loop buffer not armed (mhint.LPE=0)",
+      "model_cfg": "openpif_cand_b",
+      "comparable_model_cfg": "openpif_rtl_mirror",
+      "elf": "coremark-i1",
+      "elf_sha256": "3627911d5043267064b57dca83a7501a7b27505e01293bd5245074b1ff05199b",
+      "cycles": 342195,
+      "retired": 359294,
+      "crc_ok": true,
+      "source": "RTL PMU full run, Verilator, +mem_latency=1; run after tag+pred merge (main tree at 7f3eeadc)"
+    }
+  ]
+}

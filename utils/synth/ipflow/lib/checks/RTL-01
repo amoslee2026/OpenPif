@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# RTL-01 — sdc-impact:RTL 变更已复核(sdc_reviewed 或非空命中且 auto 覆盖/waiver)
+set -u
+[ -n "${OUT:-}" ] || OUT=.
+f="$OUT/sdc-impact.json"
+[ -s "$f" ] || { echo "PASS: 无 --base(未评估 sdc-impact,不阻断)"; exit 0; }
+python3 - "$f" <<PY
+import json, sys
+d = json.load(open(sys.argv[1]))
+cats = d.get("affected_categories") or []
+reviewed = d.get("sdc_reviewed")
+if d.get("rtl_change_nonempty") and cats and reviewed is False:
+    print("FAIL: RTL 变更命中 %s 但未复核(需 --sdc-review/--sdc 或 Approved-by waiver)"
+          % ",".join(cats))
+    sys.exit(1)
+print("PASS: rtl_changed=%d cats=%s reviewed=%s" % (
+    len(d.get("rtl_changed") or []), ",".join(cats) or "-", reviewed))
+PY

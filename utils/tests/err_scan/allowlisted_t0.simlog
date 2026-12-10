@@ -1,0 +1,3 @@
+Error: "rtl/exec/openpif_exec_top.sv", 671: tb: at time 0 ps
+exec_top: int PRF write port 0 targets preg 0 (x0)
+RESULT cache_op PASS 1748

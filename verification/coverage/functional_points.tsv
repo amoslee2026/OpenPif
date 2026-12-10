@@ -1,0 +1,11 @@
+point_id	slice	gap	feature	test_kind	test_ref	expect
+FC-LB01	l2-bus	LB-01	L2 INIT window bypasses fills and yields scan	unit	l2/tb_l2_init_bypass	PASS
+FC-LB04	l2-bus	LB-04	init scan one set/way per cycle order	unit	l2/tb_l2_cmo_scan	PASS
+FC-PMU-TME	system	SYS-03	mhpmcr TME/TS/PMD gating of counters	unit	pmu_evt/tb_pmu_gating	PASS
+FC-PMU-OF	system	SYS-06	cycle/instret overflow + scountovf	unit	pmu_evt/tb_pmu_overflow	PASS
+FC-PMU-SVIEW	system	SYS-07	S-view PMU 0x5C6-0x5CB readable	unit	pmu_evt/tb_pmu_sview	PASS
+FC-PMU-EVT0	system	SYS-08	mhpmevent0/2 select events beyond [5:0]	unit	pmu_evt	PASS
+FC-MEM-MSHR	memory	MEM-02	concurrent L1D misses merge waiters and allocate distinct ids	unit	lsu/tb_l1d	PASS
+FC-FE-SFENCE	fe-bpu	FE-12	sfence/satp pulse invalidates loop buffer	unit	frontend/tb_fe_sfence_lpe	PASS
+FC-FE-LPE	fe-bpu	FE-13	mhint.LPE writable and gates loop buffer	unit	frontend/tb_fe_sfence_lpe	PASS
+FC-BE-REPLAY	backend	BE-01	replayed uop takes priority and cancel retracts grant	unit	issue/tb_iq_replay_pri	PASS

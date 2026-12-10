@@ -1,0 +1,139 @@
+{
+  "total": 10,
+  "covered": 10,
+  "ratio": 1.0,
+  "by_slice": {
+    "l2-bus": {
+      "total": 2,
+      "covered": 2
+    },
+    "system": {
+      "total": 4,
+      "covered": 4
+    },
+    "memory": {
+      "total": 1,
+      "covered": 1
+    },
+    "fe-bpu": {
+      "total": 2,
+      "covered": 2
+    },
+    "backend": {
+      "total": 1,
+      "covered": 1
+    }
+  },
+  "points": [
+    {
+      "point_id": "FC-LB01",
+      "slice": "l2-bus",
+      "gap": "LB-01",
+      "feature": "L2 INIT window bypasses fills and yields scan",
+      "test_kind": "unit",
+      "test_ref": "l2/tb_l2_init_bypass",
+      "expect": "PASS",
+      "covered": true,
+      "evidence": "verification/tb/unit/l2/build/tb_l2_init_bypass.log"
+    },
+    {
+      "point_id": "FC-LB04",
+      "slice": "l2-bus",
+      "gap": "LB-04",
+      "feature": "init scan one set/way per cycle order",
+      "test_kind": "unit",
+      "test_ref": "l2/tb_l2_cmo_scan",
+      "expect": "PASS",
+      "covered": true,
+      "evidence": "verification/tb/unit/l2/build/tb_l2_cmo_scan.log"
+    },
+    {
+      "point_id": "FC-PMU-TME",
+      "slice": "system",
+      "gap": "SYS-03",
+      "feature": "mhpmcr TME/TS/PMD gating of counters",
+      "test_kind": "unit",
+      "test_ref": "pmu_evt/tb_pmu_gating",
+      "expect": "PASS",
+      "covered": true,
+      "evidence": "verification/tb/unit/pmu_evt/build/tb_pmu_gating.run.log"
+    },
+    {
+      "point_id": "FC-PMU-OF",
+      "slice": "system",
+      "gap": "SYS-06",
+      "feature": "cycle/instret overflow + scountovf",
+      "test_kind": "unit",
+      "test_ref": "pmu_evt/tb_pmu_overflow",
+      "expect": "PASS",
+      "covered": true,
+      "evidence": "verification/tb/unit/pmu_evt/build/tb_pmu_overflow.run.log"
+    },
+    {
+      "point_id": "FC-PMU-SVIEW",
+      "slice": "system",
+      "gap": "SYS-07",
+      "feature": "S-view PMU 0x5C6-0x5CB readable",
+      "test_kind": "unit",
+      "test_ref": "pmu_evt/tb_pmu_sview",
+      "expect": "PASS",
+      "covered": true,
+      "evidence": "verification/tb/unit/pmu_evt/build/tb_pmu_sview.run.log"
+    },
+    {
+      "point_id": "FC-PMU-EVT0",
+      "slice": "system",
+      "gap": "SYS-08",
+      "feature": "mhpmevent0/2 select events beyond [5:0]",
+      "test_kind": "unit",
+      "test_ref": "pmu_evt",
+      "expect": "PASS",
+      "covered": true,
+      "evidence": "logs/unit/latest/suites/pmu_evt.log"
+    },
+    {
+      "point_id": "FC-MEM-MSHR",
+      "slice": "memory",
+      "gap": "MEM-02",
+      "feature": "concurrent L1D misses merge waiters and allocate distinct ids",
+      "test_kind": "unit",
+      "test_ref": "lsu/tb_l1d",
+      "expect": "PASS",
+      "covered": true,
+      "evidence": "logs/unit/latest/suites/lsu.log"
+    },
+    {
+      "point_id": "FC-FE-SFENCE",
+      "slice": "fe-bpu",
+      "gap": "FE-12",
+      "feature": "sfence/satp pulse invalidates loop buffer",
+      "test_kind": "unit",
+      "test_ref": "frontend/tb_fe_sfence_lpe",
+      "expect": "PASS",
+      "covered": true,
+      "evidence": "verification/tb/unit/frontend/build/tb_fe_sfence_lpe.log"
+    },
+    {
+      "point_id": "FC-FE-LPE",
+      "slice": "fe-bpu",
+      "gap": "FE-13",
+      "feature": "mhint.LPE writable and gates loop buffer",
+      "test_kind": "unit",
+      "test_ref": "frontend/tb_fe_sfence_lpe",
+      "expect": "PASS",
+      "covered": true,
+      "evidence": "verification/tb/unit/frontend/build/tb_fe_sfence_lpe.log"
+    },
+    {
+      "point_id": "FC-BE-REPLAY",
+      "slice": "backend",
+      "gap": "BE-01",
+      "feature": "replayed uop takes priority and cancel retracts grant",
+      "test_kind": "unit",
+      "test_ref": "issue/tb_iq_replay_pri",
+      "expect": "PASS",
+      "covered": true,
+      "evidence": "verification/tb/unit/issue/build/tb_iq_replay_pri.run.log"
+    }
+  ]
+}

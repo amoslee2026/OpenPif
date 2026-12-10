@@ -1,0 +1,1275 @@
+{
+  "schema_version": "1.0.0",
+  "description": "OPENPIF \u7247\u4e0a SRAM \u6e05\u5355\uff1awrapper \u53c2\u6570\u7684\u552f\u4e00\u6765\u6e90\uff08spec/ip/logic_implementation_guideline.md \u00a76\uff09\u3002\u6bcf\u884c\u7684 depth/width/ports/rdlat/mask/check \u4e0e\u5bf9\u5e94 wrapper \u7684\u4f8b\u5316\u53c2\u6570\u9010\u9879\u4e00\u81f4\uff1b\u65b0\u589e\u5b58\u50a8\u5668\u5fc5\u987b\u5148\u52a0\u672c\u6e05\u5355\u518d\u5199 wrapper\u3002",
+  "derived_from": [
+    "rtl/common/openpif_params_pkg.sv",
+    "spec/design/microarch/memory.md",
+    "spec/design/microarch/frontend.md",
+    "spec/design/microarch/bpu.md",
+    "spec/design/microarch/backend.md",
+    "spec/design/microarch/rename_dispatch.md",
+    "spec/design/microarch/l2_bus.md",
+    "plan/ongoing/phase3_rtl_plan.md \u00a72.1"
+  ],
+  "params_snapshot": {
+    "CORE_WIDTH": 6,
+    "DISP_W": 6,
+    "RAT_INT_RD_PORTS": 44,
+    "RAT_FP_RD_PORTS": 50,
+    "PA_W": 40,
+    "BLK_N": 64,
+    "L1I_KB": 64,
+    "L1I_WAYS": 8,
+    "L1I_SETS": 128,
+    "L1D_KB": 64,
+    "L1D_WAYS": 8,
+    "L1D_SETS": 128,
+    "L2_KB": 1024,
+    "L2_WAYS": 16,
+    "L2_SETS": 1024,
+    "L2_BANKS": 2,
+    "UBTB_ENTRIES": 256,
+    "BTB_ENTRIES": 4096,
+    "TAGE_TABLES": 4,
+    "TAGE_ENTRIES": 2048,
+    "ITTAGE_ENTRIES": 256,
+    "JTLB_ENTRIES": 1024,
+    "PRF_INT_ENTRIES": 288,
+    "PRF_FP_ENTRIES": 160,
+    "PRF_INT_RD_PORTS": 18,
+    "PRF_INT_WR_PORTS": 8,
+    "PRF_FP_RD_PORTS": 5,
+    "PRF_FP_WR_PORTS": 2
+  },
+  "address_map_notes": {
+    "L1I_DATA": "rd/wr addr = {way[2:0], set[6:0]}\uff0810 bit/bank\uff09\uff1b4 bank \u5171\u7528\u5730\u5740\uff0cF3 \u540c\u62cd\u8bfb 512 bit\u3002",
+    "L1I_TAG": "rd/wr addr = {way[2:0], set[6:0]}\uff0810 bit\uff09\uff1b\u6bcf\u9879 {tag[26:0], valid}\u3002",
+    "L1D_DATA": "addr = {set[6:0], way[2:0], word[1:0]}\uff0812 bit\uff09\uff1bword = 16 B \u5207\u7247\uff0cfill 4 \u62cd\u5199\u6ee1\u4e00\u884c\u3002",
+    "L1D_TAG": "addr = set[6:0]（10 bit 端口，高 3 位恒 0）；way 由实例序号固定：8 个 1024×32 单口实例，每实例只用行 0..127，一个 set 的 8 个 way 同拍并行读出。",
+    "L2_DATA": "addr = {way[3:0], set[8:0]}\uff0813 bit/bank\uff09\uff1bbank = PA[6]\uff0c\u540c\u62cd\u4e24\u8bf7\u6c42\u5fc5\u987b\u5f02 bank\u3002",
+    "L2_TAG": "addr = {way[3:0], set[8:0]}\uff0813 bit/bank\uff09\uff1btag \u4e0e state \u540c\u5740\u540c\u62cd\u3002",
+    "BPU_TAGE": "addr = bank \u5185 9 \u4f4d\u7d22\u5f15\uff1b[table][block] \u5404\u4e00\u4e2a\u9635\u5217\u3002",
+    "BPU_T0": "addr = bank \u5185 10 \u4f4d\u7d22\u5f15\uff1b[block] \u5404\u4e00\u4e2a\u9635\u5217\u3002",
+    "BPU_BTB": "addr = \u7ec4\u7d22\u5f15 pc[14:6]\uff089 bit\uff09\uff1b[bank][way] \u5404\u4e00\u4e2a\u9635\u5217\u3002",
+    "BPU_UBTB": "addr = \u7ec4\u7d22\u5f15 pc[11:6]\uff086 bit\uff09\uff1b[bank][slot] \u5404\u4e00\u4e2a\u9635\u5217\uff08S3 \u6bcf\u5757 2 \u69fd\uff09\u3002",
+    "BPU_ITTAGE": "addr = \u8868\u5185 4 \u4f4d\u7d22\u5f15\uff1b[bank][table] \u5404\u4e00\u4e2a\u9635\u5217\u3002",
+    "L2_TLB": "addr = set[6:0]\uff08128 \u7ec4\uff09\uff1b8 way \u540c\u7ec4\u5e76\u884c\u8bfb\u540e\u505a CAM \u6bd4\u8f83\u3002",
+    "PRF_INT": "addr = preg[8:0]\uff08PREG_W = clog2(288)\uff09\u3002",
+    "PRF_FP": "addr = preg[7:0]\uff08clog2(160)\uff09\u3002",
+    "RAT_INT": "addr = arch[4:0]\uff0832 \u9879\uff09\uff1ball_o tap \u8bfb\u53e3\u5730\u5740\u9489\u6b7b\u4e3a 0..31\u3002",
+    "RAT_FP": "addr = arch[4:0]\uff0832 \u9879\uff09\uff1ball_o tap \u8bfb\u53e3\u5730\u5740\u9489\u6b7b\u4e3a 0..31\u3002",
+    "FREELIST_INT": "addr = \u6307\u9488 mod 288\uff089 bit\uff09\uff1bhead/tail \u5728 RTL flop\uff0c6 pop \u8bfb head..head+5\u30016 push \u5199 tail..tail+5\u3002",
+    "FREELIST_FP": "addr = \u6307\u9488 mod 160\uff088 bit\uff09\uff1b\u6570\u636e 9 bit\uff08PREG_W\uff09\u3002",
+    "CKPT": "addr = checkpoint id[1:0]\uff084 \u4e2a\uff09\u3002",
+    "ROB": "addr = {tag[2:0] bank, tag[7:3] word}\uff1b6 \u4e2a\u8fde\u7eed tag \u843d 6 \u4e2a\u4e0d\u540c bank\u3002",
+    "IQ_ALU": "addr = \u5206\u533a\u5185\u7d22\u5f15 6 bit\uff0848 \u9879\uff09\u3002",
+    "IQ_MULDIV": "addr = \u5206\u533a\u5185\u7d22\u5f15 4 bit\uff0816 \u9879\uff09\u3002",
+    "IQ_BR": "addr = \u5206\u533a\u5185\u7d22\u5f15 6 bit\uff0864 \u9879\uff09\u3002",
+    "IQ_FP": "addr = \u5206\u533a\u5185\u7d22\u5f15 6 bit\uff0840 \u9879\uff09\u3002",
+    "IQ_MEM": "addr = \u5206\u533a\u5185\u7d22\u5f15 7 bit\uff0896 \u9879 = 2 lane \u00d7 48\uff09\u3002",
+    "LSU_LQ": "addr = lq 索引 7 bit（128 项）；另有 128 个 tap 读口地址钉死为 0..127，输出 all_o[127:0][166:0]（21376 bit 一个端口）。",
+    "LSU_SQ": "addr = sq 索引 7 bit（96 项）；另有 96 个 tap 读口地址钉死为 0..95，输出 all_o[95:0][202:0]（19488 bit 一个端口）。",
+    "MMU_ITLB": "无地址读口：32 项全部组合可见（all_o[31:0][86:0]，2784 bit 一个端口）；写 addr = rr 指针 5 bit（0..31）。",
+    "MMU_DTLB": "无地址读口：48 项全部组合可见（all_o[47:0][86:0]，4176 bit 一个端口）；写 addr = rr 指针 6 bit（有效 0..47，47 处显式回绕）。",
+    "MMU_L2TLB_SIZE": "addr = set[6:0]（128 组）；读一次给出 8 个 way 的 size（字 16 bit = 8×2，way w 在 [2w+1:2w]），写用 2 bit 粒度掩码选 way（wr_way 3 bit → strb = 1<<way）。"
+  },
+  "views": {
+    "contract": "\u53cc\u89c6\u56fe\uff1asim \u4e3a\u529f\u80fd\u6a21\u578b\uff08\u53ef\u542b initial/X/\u65ad\u8a00\uff09\uff0csynth \u4e3a\u53ef\u7efc\u5408\u9ed1\u76d2\uff1b\u4e24\u8005\u7aef\u53e3\u4e0e\u53c2\u6570\u9ed8\u8ba4\u503c\u9010\u9879\u76f8\u540c\uff0cDC \u53ea\u8bfb synth \u89c6\u56fe\u3002",
+    "sim": {
+      "cell": "rtl/mem/openpif_sram_model.sv",
+      "wrappers": "rtl/mem/openpif_sram_<array>.sv\uff08\u7531\u672c\u6e05\u5355 file \u5b57\u6bb5\u7ed9\u51fa\uff09",
+      "filelist": "rtl/mem/filelists/sim.f",
+      "consumers": [
+        "Verilator",
+        "VCS"
+      ]
+    },
+    "synth": {
+      "cell": "rtl/mem/openpif_sram_bb.sv",
+      "wrappers": "rtl/mem/openpif_sram_<array>_bb.sv\uff08= file \u5b57\u6bb5\u52a0 _bb \u540e\u7f00\uff09",
+      "filelist": "rtl/mem/filelists/synth.f",
+      "consumers": [
+        "Design Compiler\uff08vendor \u5b8f\u66ff\u6362\u70b9\uff09"
+      ]
+    },
+    "generator": "python3 utils/gen_sram.py\uff08--check \u6821\u9a8c\u6f02\u79fb\u3001\u4e24\u6e05\u5355\u4e92\u65a5\u3001synth \u4fa7\u7981\u7528 token\uff09",
+    "templates": "rtl/mem/tmpl/{openpif_sram_model.sv.tpl,wrap_<id>.sv.tpl}\uff08\u7ed3\u6784/\u7aef\u53e3\u5728\u6a21\u677f\uff0c\u51e0\u4f55/\u5ef6\u8fdf/\u63a9\u7801/\u6821\u9a8c\u5728\u672c\u6e05\u5355\uff09"
+  },
+  "memories": [
+    {
+      "id": "L1I_DATA",
+      "name": "L1I data",
+      "rtl_module": "openpif_sram_l1i_data",
+      "file": "rtl/mem/openpif_sram_l1i_data.sv",
+      "block": "frontend/l1i",
+      "banks": 4,
+      "depth": 4096,
+      "depth_per_bank": 1024,
+      "width": 128,
+      "ports": {
+        "r": 1,
+        "w": 1,
+        "per_bank": true
+      },
+      "latency_cycles": 1,
+      "rdlat": 1,
+      "write_mask_granularity_bits": 8,
+      "check": {
+        "kind": "parity",
+        "gran_bits": 32,
+        "correct": "detect-only",
+        "bits_per_word": 4
+      },
+      "size_bits": 540672,
+      "payload_bits": 524288,
+      "sram_list_ref": "SRAM-02",
+      "notes": "64 KB / 8-way / 64 B \u884c\uff0c128 set \u00d7 8 way\uff1b4 bank \u00d7 16 B\uff08frontend.md \u00a73\uff09\u3002parity \u4f4d\u968f\u6570\u636e\u540c\u5740\u5b58\u50a8\uff0c\u6e05\u7a7a\u9760 fence.i/CMO\u3002\u5382\u5546 SRAM-02 \u7684 32K \u5b8f\u89c4\u683c\u4e0d\u540c\uff08\u672c\u8bbe\u8ba1 64K\uff09\uff0c\u6309 OPENPIF \u51e0\u4f55\u5efa\u6a21\u3002"
+    },
+    {
+      "id": "L1I_TAG",
+      "name": "L1I tag",
+      "rtl_module": "openpif_sram_l1i_tag",
+      "file": "rtl/mem/openpif_sram_l1i_tag.sv",
+      "block": "frontend/l1i",
+      "banks": 1,
+      "depth": 1024,
+      "depth_per_bank": 1024,
+      "width": 28,
+      "ports": {
+        "r": 1,
+        "w": 1,
+        "per_bank": false
+      },
+      "latency_cycles": 1,
+      "rdlat": 1,
+      "write_mask_granularity_bits": 28,
+      "check": {
+        "kind": "parity",
+        "gran_bits": 28,
+        "bits_per_word": 1,
+        "correct": "detect-only"
+      },
+      "size_bits": 29696,
+      "payload_bits": 28672,
+      "sram_list_ref": "SRAM-01",
+      "notes": "\u6bcf\u9879 {tag[26:0], valid}=28 bit\uff1bway_pred\uff083 bit/\u7ec4\uff09\u4e0d\u5728\u672c\u9635\u5217\uff0c\u89c1 sram_inventory assumptions\u3002plan \u00a72.1 \u5199\u7684\u300c512 sets\u300d\u4e0e params/frontend.md \u7684 128 set \u51b2\u7a81\uff0c\u6b64\u5904\u53d6 128 set\uff08params \u4e3a\u51c6\uff09\u3002"
+    },
+    {
+      "id": "L1I_TAGW",
+      "name": "L1I tag word (8-way parallel)",
+      "rtl_module": "openpif_sram_l1i_tagw",
+      "file": "rtl/mem/openpif_sram_l1i_tagw.sv",
+      "block": "frontend/l1i",
+      "banks": 2,
+      "depth": 128,
+      "depth_per_bank": 128,
+      "width": 112,
+      "ports": {
+        "r": 1,
+        "w": 1,
+        "per_bank": false
+      },
+      "latency_cycles": 1,
+      "rdlat": 1,
+      "write_mask_granularity_bits": 28,
+      "check": {
+        "kind": "parity",
+        "gran_bits": 28,
+        "bits_per_word": 4,
+        "correct": "detect-only"
+      },
+      "size_bits": 29696,
+      "payload_bits": 28672,
+      "sram_list_ref": "SRAM-01",
+      "notes": "128 set × 8 way × 232 bit（每 lane = {parity, valid, tag[26:0]}）；waySplit=2 = 2 × 128 × (112 + 4 parity)，同 set 同拍读，逻辑拼接 232 bit。读地址 = set[6:0]（7 bit），写地址同 set + wr_way 3 bit；写掩码 28 bit/way（每宏 4 个 strobe），fill 只覆盖一个 way lane。RDLAT=1、WR_BYPASS=0。F2 同拍读出整字完成 8 路比较（l1i_parallel_tag.md §1–§4）；串行扫描回退保留旧 L1I_TAG 行。存储位 = 8×28 载荷 + 8×1 parity = 232 bit/set，128 set = 29,696 bit（契约 §1/§8 的 30,720 为笔误；与旧 L1I_TAG 的 1024×29 等位）。"
+    },
+    {
+      "id": "L1D_DATA",
+      "name": "L1D data",
+      "rtl_module": "openpif_sram_l1d_data",
+      "file": "rtl/mem/openpif_sram_l1d_data.sv",
+      "block": "lsu/l1d",
+      "banks": 1,
+      "depth": 512,
+      "depth_per_bank": 512,
+      "width": 128,
+      "way_split": 8,
+      "ports": {
+        "r": 2,
+        "w": 1,
+        "per_bank": false
+      },
+      "latency_cycles": 1,
+      "rdlat": 1,
+      "write_mask_granularity_bits": 8,
+      "check": {
+        "kind": "sec-ded",
+        "gran_bits": 32,
+        "bits_per_word": 28,
+        "correct": "SEC-DED (1 bit correct / 2 bit detect)"
+      },
+      "size_bits": 638976,
+      "payload_bits": 524288,
+      "sram_list_ref": "SRAM-04",
+      "notes": "64 KB / 8-way，128 set × 8 way × 4 个 16 B word。2026-11 起 waySplit=8：每 way 一颗 512 项 × 128 bit 宏（项 = {set[6:0], word[1:0]}），读口地址不含 way、8 颗宏同址并行读（8 组 sense-amp + L1D 侧 8:1 mux），写口 16 B + way 译码只写一颗宏 ⇒ 支持 \"tag 与 data 同拍发读\"（命中 3→2 拍，openpif_params_pkg::L1D_FASTHIT）。聚合 8 × 512 × (128 + 28) = 638,976 bit，与旧几何 4096 × 156 等位。仍为 2R1W（2 load 并行读 + 1 store/fill 写，memory.md §5），ECC 在 openpif_l1d_ecc。"
+    },
+    {
+      "id": "L1D_TAG",
+      "name": "L1D tag",
+      "rtl_module": "openpif_sram_l1d_tag",
+      "file": "rtl/mem/openpif_sram_l1d_tag.sv",
+      "block": "lsu/l1d",
+      "banks": 1,
+      "depth": 1024,
+      "depth_per_bank": 1024,
+      "width": 32,
+      "ports": {
+        "r": 1,
+        "w": 1,
+        "per_bank": false
+      },
+      "latency_cycles": 1,
+      "rdlat": 1,
+      "write_mask_granularity_bits": 32,
+      "check": {
+        "kind": "sec-ded",
+        "gran_bits": 32,
+        "bits_per_word": 7,
+        "correct": "SEC-DED (1 bit correct / 2 bit detect)"
+      },
+      "instances": 8,
+      "logical_entries": 1024,
+      "physical_rows": 8192,
+      "useful_payload_bits": 32768,
+      "size_bits": 319488,
+      "payload_bits": 262144,
+      "sram_list_ref": "SRAM-03",
+      "notes": "结构 = 8 × (1024 × 32) 单口 1R1W，一份实例对应一个 way：openpif_l1d 用 genvar 例化 8 个 openpif_sram_l1d_tag（openpif_l1d.sv 的 tag 段），每个实例的 rd_addr 只送 set[6:0]（10 bit 端口高 3 位恒 0），way 由实例序号固定，因此一个 set 的 8 个 way 同拍并行读出、在 B 级做 8 路 tag 比较。每实例 1024 行里只用 0..127（L1D_SETS=128）；物理行 8×1024=8192，逻辑项 1024，有效载荷 32768 bit，其余 7/8 行是宏深度带来的浪费（换宏时可降到 128 深，但端口地址宽度与 _bb 视图会变，需与 l1d 同步）。size_bits/payload_bits 按 8 个实例的物理存储计（含 7 bit SEC-DED/项），useful_payload_bits 才是逻辑有效数据。备选形态 1 × (1024 × 32) 8R1W 仅在供应商提供 8 读口宏时成立，本清单不假设。字内容：每项 {tag[27:0], state[1:0], dirty, lock}=32 bit；tag 含 PA[12]（VIPT 别名必需，memory.md §5）。params 的 L1D_TAG_W=27 是 set 选择后的字段宽，不含别名位。"
+    },
+    {
+      "id": "L2_DATA",
+      "name": "L2 data",
+      "rtl_module": "openpif_sram_l2_data",
+      "file": "rtl/mem/openpif_sram_l2_data.sv",
+      "block": "l2/data",
+      "banks": 2,
+      "depth": 16384,
+      "depth_per_bank": 8192,
+      "width": 512,
+      "ports": {
+        "r": 1,
+        "w": 1,
+        "per_bank": true
+      },
+      "latency_cycles": 3,
+      "rdlat": 2,
+      "write_mask_granularity_bits": 8,
+      "check": {
+        "kind": "sec-ded",
+        "gran_bits": 64,
+        "bits_per_word": 64,
+        "correct": "SEC-DED (1 bit correct / 2 bit detect)"
+      },
+      "size_bits": 9437184,
+      "payload_bits": 8388608,
+      "sram_list_ref": "SRAM-06",
+      "notes": "1 MB / 16-way\uff0c1024 set \u6309 PA[6] \u5206 2 bank\uff08512 set \u00d7 16 way = 8192 \u9879/bank\uff09\u3002latency_cycles=3 \u662f L2_DATA_LAT\uff1b\u5176\u4e2d\u5b8f\u8bbf\u95ee RDLAT=2\uff0c\u5269\u4f59 1 \u62cd\u4e3a L2_DATA_SETUP_FLOP \u4e0e\u8f93\u51fa\u5bc4\u5b58\u5668\uff08l2_bus.md \u00a75\uff09\u3002",
+      "ecc_enable_param": "L2_ECC_EN",
+      "ecc_note": "ECC \u4f4d\u5bbd\u6309 L2_ECC_EN=1 \u5b9e\u73b0\uff1bL2_ECC_EN=0 \u65f6\u7efc\u5408\u53ef\u88c1\u6389 check bits\uff0c\u6a21\u578b\u4ecd\u4fdd\u7559\u7aef\u53e3\u3002TAG: 24 b\u21927 b\uff1bDATA: 64 b\u21928 b\uff1bSTATE: 8 b \u5b57\u21925 b\uff0cdirty \u4f4d\u4ec5\u590d\u5236\u3001\u4e0d\u5355\u72ec ECC"
+    },
+    {
+      "id": "L2_TAG",
+      "name": "L2 tag + state",
+      "rtl_module": "openpif_sram_l2_tag",
+      "file": "rtl/mem/openpif_sram_l2_tag.sv",
+      "block": "l2/tag",
+      "banks": 2,
+      "depth": 16384,
+      "depth_per_bank": 8192,
+      "width": 32,
+      "sub_arrays": [
+        {
+          "name": "tag",
+          "width": 24,
+          "check_bits": 7
+        },
+        {
+          "name": "state",
+          "width": 8,
+          "check_bits": 5
+        }
+      ],
+      "ports": {
+        "r": 1,
+        "w": 1,
+        "per_bank": true
+      },
+      "latency_cycles": 2,
+      "rdlat": 2,
+      "write_mask_granularity_bits": 24,
+      "check": {
+        "kind": "sec-ded",
+        "gran_bits": 24,
+        "bits_per_word": 7,
+        "correct": "SEC-DED (tag 7 bit / state 5 bit)"
+      },
+      "size_bits": 720896,
+      "payload_bits": 524288,
+      "sram_list_ref": "SRAM-05",
+      "notes": "\u6bcf\u4e2a bank \u4e24\u7ec4\u9635\u5217\uff1atag 24+7\u3001state 8+5\uff08state \u542b MESI[1:0]+dirty+\u4fdd\u7559\uff09\u3002latency_cycles=2 = L2_TAG_LAT\uff0cL2_TAG_SETUP_FLOP \u5728 l2_tag_bank \u5185\u3002l2_bus.md \u00a74 \u5bf9 state \u7684 ECC \u8868\u8ff0\u81ea\u76f8\u77db\u76fe\uff085 b ECC vs \u590d\u5236\u65e0 ECC\uff09\uff0c\u6b64\u5904\u6309 SRAM-07 \u53d6 5 bit ECC\u3002",
+      "ecc_enable_param": "L2_ECC_EN",
+      "ecc_note": "ECC \u4f4d\u5bbd\u6309 L2_ECC_EN=1 \u5b9e\u73b0\uff1bL2_ECC_EN=0 \u65f6\u7efc\u5408\u53ef\u88c1\u6389 check bits\uff0c\u6a21\u578b\u4ecd\u4fdd\u7559\u7aef\u53e3\u3002TAG: 24 b\u21927 b\uff1bDATA: 64 b\u21928 b\uff1bSTATE: 8 b \u5b57\u21925 b\uff0cdirty \u4f4d\u4ec5\u590d\u5236\u3001\u4e0d\u5355\u72ec ECC"
+    },
+    {
+      "id": "BPU_TAGE",
+      "name": "BPU TAGE T1..T4",
+      "rtl_module": "openpif_sram_bpu_tage",
+      "file": "rtl/mem/openpif_sram_bpu_tage.sv",
+      "block": "bpu/tage",
+      "banks": 16,
+      "depth": 8192,
+      "depth_per_bank": 512,
+      "width": 14,
+      "ports": {
+        "r": 1,
+        "w": 1,
+        "per_bank": true
+      },
+      "latency_cycles": 1,
+      "rdlat": 1,
+      "write_mask_granularity_bits": 14,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 114688,
+      "payload_bits": 114688,
+      "sram_list_ref": "SRAM-16",
+      "notes": "4 \u5f20 tagged \u8868 \u00d7 4 bank\uff08pc[5:4]\uff09\u00d7 512 \u9879 \u00d7 14 bit\uff08tag10+ctr3+u1\uff09\uff1bWR_BYPASS=1 \u6ee1\u8db3 E1+1 \u8bad\u7ec3\u4e0e F2 \u8bfb\u540c\u5740\uff08bpu.md \u00a75.3\uff09\u3002T0 \u57fa\u8868\u53e6\u8ba1\u3002"
+    },
+    {
+      "id": "BPU_T0",
+      "name": "BPU TAGE T0 base",
+      "rtl_module": "openpif_sram_bpu_t0",
+      "file": "rtl/mem/openpif_sram_bpu_t0.sv",
+      "block": "bpu/tage",
+      "banks": 4,
+      "depth": 4096,
+      "depth_per_bank": 1024,
+      "width": 2,
+      "ports": {
+        "r": 1,
+        "w": 1,
+        "per_bank": true
+      },
+      "latency_cycles": 0,
+      "rdlat": 0,
+      "write_mask_granularity_bits": 2,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 8192,
+      "payload_bits": 8192,
+      "sram_list_ref": "SRAM-16",
+      "notes": "4096 \u9879 \u00d7 2 bit \u65b9\u5411\u8ba1\u6570\u5668\uff0c4 bank \u00d7 1024\uff1bflop \u9635\u5217\u3001\u8bfb\u5ef6\u8fdf 0 \u62cd\uff08bpu.md \u00a72.3\uff09\u3002"
+    },
+    {
+      "id": "BPU_BTB",
+      "name": "BPU FTB/BTB",
+      "rtl_module": "openpif_sram_bpu_btb",
+      "file": "rtl/mem/openpif_sram_bpu_btb.sv",
+      "block": "bpu/ftb",
+      "banks": 8,
+      "depth": 4096,
+      "depth_per_bank": 512,
+      "width": 115,
+      "ports": {
+        "r": 1,
+        "w": 1,
+        "per_bank": true
+      },
+      "latency_cycles": 1,
+      "rdlat": 1,
+      "write_mask_granularity_bits": 115,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 471040,
+      "payload_bits": 471040,
+      "sram_list_ref": "SRAM-17",
+      "notes": "4096 \u9879 = 4 bank \u00d7 512 \u7ec4 \u00d7 2 \u8def\uff0c\u9879\u5bbd 115 = valid1+tag24+2\u00d7slot45\uff1b\u6bcf bank 2 \u8def\u662f 2 \u4e2a\u72ec\u7acb 1R1W \u9635\u5217\uff08\u5171 8 \u4e2a\uff09\u3002FTB LRU\uff082048 bit\uff09\u4e0e SUQ/AL \u5c5e flop\uff0c\u4e0d\u5728\u672c\u884c\u3002"
+    },
+    {
+      "id": "BPU_UBTB",
+      "name": "BPU uBTB",
+      "rtl_module": "openpif_sram_bpu_ubtb",
+      "file": "rtl/mem/openpif_sram_bpu_ubtb.sv",
+      "block": "bpu/ubtb",
+      "banks": 8,
+      "sets_per_bank": 64,
+      "slots_per_set": 2,
+      "depth": 512,
+      "depth_per_bank": 64,
+      "width": 73,
+      "ports": {
+        "r": 1,
+        "w": 1,
+        "per_bank": true
+      },
+      "latency_cycles": 0,
+      "rdlat": 0,
+      "write_mask_granularity_bits": 73,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 37376,
+      "payload_bits": 37376,
+      "sram_list_ref": "SRAM-17",
+      "notes": "512 \u9879 = 4 bank \u00d7 64 \u7ec4 \u00d7 2 \u69fd\uff08S3\uff1a\u6bcf 16 B \u5757 2 \u6761 taken\uff09\uff0c\u9879\u5bbd 73 = valid1+tag27+target38+btype2+ctr2+off3\uff1b\u6bcf\u69fd\u4e00\u4e2a\u72ec\u7acb 1R1W flop \u9635\u5217\uff08\u5171 8 \u4e2a\uff09\u3001F1 \u96f6\u6c14\u6ce1\uff08bpu.md \u00a75.1\uff09\u3002\u65b9\u5411\u8ba1\u6570\u5668/conf/pend \u5c5e flop\uff0c\u4e0d\u5728\u672c\u884c\u3002"
+    },
+    {
+      "id": "BPU_ITTAGE",
+      "name": "BPU ITTAGE",
+      "rtl_module": "openpif_sram_bpu_ittage",
+      "file": "rtl/mem/openpif_sram_bpu_ittage.sv",
+      "block": "bpu/ittage",
+      "banks": 16,
+      "depth": 256,
+      "depth_per_bank": 16,
+      "width": 48,
+      "ports": {
+        "r": 1,
+        "w": 1,
+        "per_bank": true
+      },
+      "latency_cycles": 0,
+      "rdlat": 0,
+      "write_mask_granularity_bits": 48,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 12288,
+      "payload_bits": 12288,
+      "sram_list_ref": "SRAM-18",
+      "notes": "256 \u9879 = 4 bank \u00d7 4 \u8868 \u00d7 16 \u9879\uff0c\u9879\u5bbd 48 = tag8+target38+ctr2\uff1bflop \u9635\u5217\u3002UM \u672a\u5b9a\u4e49\u6e05\u7a7a\u624b\u6bb5\uff08sram_list.md U-13\uff09\uff0c\u590d\u4f4d\u540e\u6309 miss \u5904\u7406\u3002"
+    },
+    {
+      "id": "L2_TLB",
+      "name": "L2 TLB (CAM)",
+      "rtl_module": "openpif_sram_l2tlb",
+      "file": "rtl/mem/openpif_sram_l2tlb.sv",
+      "block": "mmu/l2tlb",
+      "banks": 8,
+      "depth": 1024,
+      "depth_per_bank": 128,
+      "width": 80,
+      "ports": {
+        "r": 1,
+        "w": 1,
+        "per_bank": true
+      },
+      "latency_cycles": 1,
+      "rdlat": 1,
+      "write_mask_granularity_bits": 80,
+      "check": {
+        "kind": "parity",
+        "gran_bits": 32,
+        "bits_per_word": 3,
+        "correct": "detect-only"
+      },
+      "size_bits": 84992,
+      "payload_bits": 81920,
+      "sram_list_ref": "SRAM-14",
+      "notes": "1024 \u9879 = 128 \u7ec4 \u00d7 8 way\uff1b\u9879 80 bit = valid1+global+pbmt2+napot+perm4+ppn28+asid16+vpn27\u3002CAM \u6bd4\u8f83\uff08\u542b Svnapot vpn[26:4] \u5c4f\u853d\uff09\u5728 wrapper \u5185\u7ec4\u5408\u5b8c\u6210\uff1bmemory.md \u7684\u547d\u4e2d 3 \u62cd\u542b\u5c5e\u6027\u5408\u6210\u4e0e\u8de8 block \u4f20\u9012\u3002latency_cycles \u8bb0\u9635\u5217+CAM \u7684 1 \u62cd\u3002"
+    },
+    {
+      "id": "PRF_INT",
+      "name": "PRF int",
+      "rtl_module": "openpif_sram_prf_int",
+      "file": "rtl/mem/openpif_sram_prf_int.sv",
+      "block": "exec/prf",
+      "banks": 1,
+      "depth": 288,
+      "depth_per_bank": 288,
+      "width": 64,
+      "ports": {
+        "r": 18,
+        "w": 8,
+        "per_bank": false
+      },
+      "latency_cycles": 0,
+      "rdlat": 0,
+      "wr_bypass": 0,
+      "write_mask_granularity_bits": 64,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 18432,
+      "payload_bits": 18432,
+      "sram_list_ref": null,
+      "notes": "288 \u00d7 64\uff0c18R/8W\uff08 8 \u6807\u91cf\u53cc\u6e90\u8bfb\u7ec4 + \u7b2c 9 \u7ec4 rp8 = \u5411\u91cf .vx \u7684 GPR \u6807\u91cf\u6e90\uff1bV=0 \u6784\u5efa\u8be5\u7ec4 en/addr \u6052 0\uff09\uff0cflop \u6a21\u578b\uff08phase3_rtl_plan.md \u00a72.1 \u5141\u8bb8\uff09\uff1b**\u8bfb\u65e7\u503c**\uff08\u6e05\u5355 wr_bypass=0\uff09\uff1aIQ \u7684 ready \u4f4d\u662f\u5bc4\u5b58\u7684\uff0c\u6d88\u8d39\u8005\u81f3\u5c11\u5728\u751f\u4ea7\u8005\u5199\u56de\u540e\u4e00\u62cd\u624d\u53d1\u5c04\uff0c\u540c\u62cd\u8bfb-\u5199\u540c\u4e00 preg \u5fc5\u987b\u8fd4\u56de\u65e7\u503c\uff1b\u5199\u4f18\u5148\u8bfb\u65e2\u4e0d\u9700\u8981\uff0c\u4e5f\u4f1a\u5728 src_preg==dst_preg\uff08\u540c\u7ec4 WAW \u65c1\u8def\uff09\u65f6\u5f62\u6210\u81ea\u53cd\u7ec4\u5408\u73af\u3002\u6539\u771f\u5b8f\u65f6 18R \u9700\u8981\u591a\u4efd\u590d\u5236\uff0c\u9762\u79ef\u6309\u590d\u5236\u4efd\u6570\u91cd\u7b97\u3002"
+    },
+    {
+      "id": "PRF_FP",
+      "name": "PRF fp",
+      "rtl_module": "openpif_sram_prf_fp",
+      "file": "rtl/mem/openpif_sram_prf_fp.sv",
+      "block": "exec/prf",
+      "banks": 1,
+      "depth": 160,
+      "depth_per_bank": 160,
+      "width": 64,
+      "ports": {
+        "r": "PRF_FP_RD_PORTS",
+        "w": 2,
+        "per_bank": false
+      },
+      "latency_cycles": 0,
+      "rdlat": 0,
+      "wr_bypass": 0,
+      "write_mask_granularity_bits": 64,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 10240,
+      "payload_bits": 10240,
+      "sram_list_ref": null,
+      "notes": "160 \u00d7 64\uff0c2R/2W\uff0cflop \u6a21\u578b\uff1b**\u8bfb\u65e7\u503c**\uff08\u6e05\u5355 wr_bypass=0\uff0c\u7406\u7531\u540c PRF_INT\uff09\u3002V \u6269\u5c55\u590d\u7528 FP PRF \u65f6\u9700\u8981\u52a0\u5bbd\u5230 128 bit\uff08M4 \u51b3\u7b56\uff09\u3002"
+    },
+    {
+      "id": "FE_IBUF",
+      "name": "FE instruction buffer (ibuf)",
+      "rtl_module": "openpif_sram_fe_ibuf",
+      "file": "rtl/mem/openpif_sram_fe_ibuf.sv",
+      "block": "frontend/ibuf",
+      "type": "flop_array",
+      "banks": 1,
+      "depth": 48,
+      "depth_per_bank": 48,
+      "width": 85,
+      "ports": {
+        "r": "CORE_WIDTH",
+        "w": 12,
+        "per_bank": false
+      },
+      "latency_cycles": 0,
+      "rdlat": 0,
+      "write_mask_granularity_bits": 85,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 4032,
+      "payload_bits": 4032,
+      "sram_list_ref": null,
+      "notes": "48 \u9879 \u00d7 84 bit = pc39 + inst32 + len2 + uop_cnt2 + ftq_id3 + pred6\uff08frontend.md \u00a75\uff09\uff1b12 \u5199 6 \u8bfb\u540c\u62cd\u968f\u673a\u8bbf\u95ee\uff0c1R1W \u5b8f\u65e0\u6cd5\u63d0\u4f9b\uff0c\u6309 flop \u9635\u5217\u5efa\u6a21\uff1b\u65e0\u6821\u9a8c\u4f4d\u3001RDLAT=0\u3001\u6574\u5b57\u5199\u3002\u65e0\u5bf9\u5e94 vendor \u5b8f\uff0c\u7efc\u5408\u6309 blackbox \u4fdd\u6301\uff08logic_implementation_guideline.md \u00a76\uff09\u3002"
+    },
+    {
+      "id": "FE_LOOPBUF",
+      "name": "FE loop buffer",
+      "rtl_module": "openpif_sram_fe_loopbuf",
+      "file": "rtl/mem/openpif_sram_fe_loopbuf.sv",
+      "block": "frontend/loopbuf",
+      "type": "flop_array",
+      "banks": 1,
+      "depth": 128,
+      "depth_per_bank": 128,
+      "width": 113,
+      "ports": {
+        "r": 8,
+        "w": "CORE_WIDTH",
+        "per_bank": false
+      },
+      "latency_cycles": 0,
+      "rdlat": 0,
+      "write_mask_granularity_bits": 113,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 14464,
+      "payload_bits": 14464,
+      "sram_list_ref": null,
+      "notes": "128 \u9879 \u00d7 113 bit = pc39 + inst32 + len2 + next_pc39 + is_branch1\uff08frontend.md \u00a76\uff09\uff1b6 \u5199 8 \u8bfb\uff0cflop \u9635\u5217\uff1b\u65e0\u6821\u9a8c\u4f4d\u3001RDLAT=0\u3001\u6574\u5b57\u5199\u3002\u5f71\u5b50\u586b\u5145\u4e0e\u8bfb\u51fa\u4e0d\u540c\u62cd\u540c\u5740\uff1b\u65e0\u5bf9\u5e94 vendor \u5b8f\uff0c\u7efc\u5408\u6309 blackbox \u4fdd\u6301\u3002"
+    },
+    {
+      "id": "BPU_AUX_FASTJUMP",
+      "name": "Fast-jump table (4-way fully associative)",
+      "rtl_module": "openpif_sram_bpu_aux_fastjump",
+      "file": "rtl/mem/openpif_sram_bpu_aux_fastjump.sv",
+      "block": "bpu/fastjump",
+      "type": "flop_array",
+      "banks": 1,
+      "depth": 4,
+      "depth_per_bank": 4,
+      "width": 77,
+      "ports": {
+        "r": 4,
+        "w": 2,
+        "per_bank": false
+      },
+      "latency_cycles": 0,
+      "rdlat": 0,
+      "write_mask_granularity_bits": 77,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 308,
+      "payload_bits": 308,
+      "sram_list_ref": null,
+      "notes": "4 \u9879 \u00d7 77 bit = vld1 + blk_pc35\uff08VA[38:4]\uff09+ off3 + target38\uff08VA[38:1]\uff09\uff0c\u5b57\u6bb5\u53d6 rtl/bpu/openpif_fastjump.sv \u7684 TW=VA_W-4/DW=VA_W-1\uff08\u975e\u8868\u4e2d\u7684 pc39\uff09\u30024 \u4e2a\u8bfb\u53e3\u5404\u9489\u4f4f\u4e00\u9879\uff0c\u5408\u6210 1 \u6b21\u5168\u76f8\u8054\u8bfb\uff08\u8fd4\u56de 4\u00d777\uff09\uff1b2 \u5199\u53e3\u3002RDLAT=0\u3001\u65e0\u6821\u9a8c\u4f4d\uff1b\u65e0\u5bf9\u5e94 vendor \u5b8f\uff0c\u7efc\u5408\u6309 blackbox \u4fdd\u6301\u3002"
+    },
+    {
+      "id": "BPU_AUX_RAS_STACK",
+      "name": "RAS return-address stack",
+      "rtl_module": "openpif_sram_bpu_aux_ras_stack",
+      "file": "rtl/mem/openpif_sram_bpu_aux_ras_stack.sv",
+      "block": "bpu/ras",
+      "type": "flop_array",
+      "banks": 1,
+      "depth": 32,
+      "depth_per_bank": 32,
+      "width": 38,
+      "ports": {
+        "r": 4,
+        "w": 12,
+        "per_bank": false
+      },
+      "latency_cycles": 0,
+      "rdlat": 0,
+      "write_mask_granularity_bits": 38,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 1216,
+      "payload_bits": 1216,
+      "sram_list_ref": null,
+      "notes": "32 \u9879 \u00d7 38 bit\uff08VA[38:1]\uff09\uff0c4 \u8bfb\uff08F1 \u56db\u5757\u5404\u67e5\u4e00\u6b21\u6808\u9876\uff09+ 12 \u5199 = 4 \u4e0a\u4e0b\u6587\u5199\uff08push\uff09+ 8 \u64a4\u9500\u5199\uff08\u91cd\u5b9a\u5411\u56de\u653e\uff09\u3002\u5199\u53e3 0..3 = push/restore \u6b63\u5e38\u5199\uff0c4..11 = \u64a4\u9500\u5199\uff1b\u4e24\u7ec4\u4e0d\u540c\u62cd\u3002RDLAT=0\u3001\u65e0\u6821\u9a8c\u4f4d\uff1b\u65e0\u5bf9\u5e94 vendor \u5b8f\uff0c\u7efc\u5408\u6309 blackbox \u4fdd\u6301\u3002"
+    },
+    {
+      "id": "BPU_AUX_RAS_LOG",
+      "name": "RAS undo log",
+      "rtl_module": "openpif_sram_bpu_aux_ras_log",
+      "file": "rtl/mem/openpif_sram_bpu_aux_ras_log.sv",
+      "block": "bpu/ras",
+      "type": "flop_array",
+      "banks": 1,
+      "depth": 8,
+      "depth_per_bank": 8,
+      "width": 42,
+      "ports": {
+        "r": 8,
+        "w": 12,
+        "per_bank": false
+      },
+      "latency_cycles": 0,
+      "rdlat": 0,
+      "write_mask_granularity_bits": 42,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 336,
+      "payload_bits": 336,
+      "sram_list_ref": null,
+      "notes": "8 \u9879 \u00d7 42 bit = vld1 + idx3 + addr38\u30028 \u8bfb\uff08\u64a4\u9500\u56de\u653e\uff09+ 4 \u6b63\u5e38\u5199\uff08push\uff09+ 8 \u6e05\u9664\u5199\uff08restore \u6e05 8 \u4e2a vld\uff0c\u6574\u5b57\u5199 0\uff09\uff0c\u6545\u5b9e\u9645 12 \u5199\u53e3\uff08\u8868\u4e2d 4W \u53ea\u7b97\u4e86 push\uff09\u3002RDLAT=0\u3001\u65e0\u6821\u9a8c\u4f4d\uff1b\u65e0\u5bf9\u5e94 vendor \u5b8f\uff0c\u7efc\u5408\u6309 blackbox \u4fdd\u6301\u3002"
+    },
+    {
+      "id": "BPU_AUX_BTB_LRU",
+      "name": "BTB pseudo-LRU bits",
+      "rtl_module": "openpif_sram_bpu_aux_btb_lru",
+      "file": "rtl/mem/openpif_sram_bpu_aux_btb_lru.sv",
+      "block": "bpu/btb",
+      "type": "flop_array",
+      "banks": 4,
+      "depth": 2048,
+      "depth_per_bank": 512,
+      "width": 1,
+      "ports": {
+        "r": 1,
+        "w": 1,
+        "per_bank": true
+      },
+      "latency_cycles": 0,
+      "rdlat": 0,
+      "write_mask_granularity_bits": 1,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 2048,
+      "payload_bits": 2048,
+      "sram_list_ref": null,
+      "notes": "4 bank \u00d7 512 set \u00d7 1 bit\uff0c\u6bcf bank 1R1W\uff0c\u5730\u5740 = pc[14:6]\uff08frontend \u5757\u5185 16 B\uff09\u3002\u65e0\u590d\u4f4d\u7aef\u53e3\uff1aRTL \u4fa7\u539f\u672c\u9760 rst_n \u6e05 lru_q\uff0c\u63a5\u5165\u540e\u9700\u7528\u5199\u53e3 512 \u62cd\u6e05\u6216\u6539\u4e3a BTB_INV \u6e05\uff08\u4e0e bpu.md \u00a76 \u4e00\u81f4\uff09\u3002RDLAT=0\u3001\u65e0\u6821\u9a8c\u4f4d\uff1b\u65e0\u5bf9\u5e94 vendor \u5b8f\uff0c\u7efc\u5408\u6309 blackbox \u4fdd\u6301\u3002"
+    },
+    {
+      "id": "BPU_AUX_HIST_CHK",
+      "name": "Branch-history checkpoint snapshots",
+      "rtl_module": "openpif_sram_bpu_aux_hist_chk",
+      "file": "rtl/mem/openpif_sram_bpu_aux_hist_chk.sv",
+      "block": "bpu/hist",
+      "type": "flop_array",
+      "banks": 1,
+      "depth": 8,
+      "depth_per_bank": 8,
+      "width": 312,
+      "ports": {
+        "r": 1,
+        "w": 2,
+        "per_bank": false
+      },
+      "latency_cycles": 0,
+      "rdlat": 0,
+      "write_mask_granularity_bits": 312,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 1248,
+      "payload_bits": 1248,
+      "sram_list_ref": null,
+      "notes": "4 \u9879 \u00d7 312 bit = GHR256 + ih56\uff08bpu.md \u00a75.3\uff09\u3002\u6bcf\u62cd\u6700\u591a 2 \u4e2a\u68c0\u67e5\u70b9\u5feb\u7167\u5199\uff08RTL \u7684 i_chk_valid[1:0]\uff09\uff0c\u6545\u4e3a 1R/2W\uff08\u8868\u4e2d\u7684 1R1W \u4e0d\u8db3\uff09\uff1b\u6062\u590d\u8bfb 1 \u9879\u3002RDLAT=0\u3001\u65e0\u6821\u9a8c\u4f4d\uff1bchk_vld \u4ecd\u7559\u5728 RTL flop\uff08\u4e0d\u8fdb\u9635\u5217\uff09\u3002\u65e0\u5bf9\u5e94 vendor \u5b8f\uff0c\u7efc\u5408\u6309 blackbox \u4fdd\u6301\u3002"
+    },
+    {
+      "id": "RAT_INT",
+      "name": "Integer rename alias table (speculative)",
+      "rtl_module": "openpif_sram_rat_int",
+      "file": "rtl/mem/openpif_sram_rat_int.sv",
+      "block": "rename/rat",
+      "type": "flop_array",
+      "banks": 1,
+      "depth": 32,
+      "depth_per_bank": 32,
+      "width": 9,
+      "tap_reads": 32,
+      "ports": {
+        "r": "RAT_INT_RD_PORTS",
+        "w": 32,
+        "per_bank": false
+      },
+      "latency_cycles": 0,
+      "rdlat": 0,
+      "write_mask_granularity_bits": 9,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 288,
+      "payload_bits": 288,
+      "sram_list_ref": null,
+      "notes": "32 架构整数寄存器 × PREG_W=9（rename_dispatch.md §3）。12 个外部读口 = 6 lane × 2 源；另 32 个读口是地址钉死的直通 tap（包装的 all_o[31:0]，无 mux），供 checkpoint 在 1 拍拼出 576 bit RAT 快照。32 写口：W0-W5 = 6 lane 目的写，W6-W31 = 恢复/重建（恢复拍可 32 口全开，1 拍写回 32 项）。RDLAT=0、整字写、无校验位；无复位端口，初值由 reset/am_rat 重建路径写入。无对应 vendor 宏，综合按 blackbox 保持（logic_implementation_guideline.md §6）。规格 §2 的「18 读/18 写」口径按本行端口落地为 12 外部读 + 6 写 + tap/恢复口。"
+    },
+    {
+      "id": "RAT_FP",
+      "name": "Floating-point rename alias table (speculative)",
+      "rtl_module": "openpif_sram_rat_fp",
+      "file": "rtl/mem/openpif_sram_rat_fp.sv",
+      "block": "rename/rat",
+      "type": "flop_array",
+      "banks": 1,
+      "depth": 32,
+      "depth_per_bank": 32,
+      "width": 9,
+      "tap_reads": 32,
+      "ports": {
+        "r": "RAT_FP_RD_PORTS",
+        "w": 32,
+        "per_bank": false
+      },
+      "latency_cycles": 0,
+      "rdlat": 0,
+      "write_mask_granularity_bits": 9,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 288,
+      "payload_bits": 288,
+      "sram_list_ref": null,
+      "notes": "32 架构浮点寄存器 × PREG_W=9；端口与 RAT_INT 同构（12 外部读 + 32 tap 读 / 32 写），fp 域独立。vector 不重命名（静态表 v_i→VR[i]），不占本阵列。RDLAT=0、整字写、无校验位、无复位端口。无对应 vendor 宏，综合按 blackbox 保持。"
+    },
+    {
+      "id": "FREELIST_INT",
+      "name": "Integer physical-register free list (FIFO)",
+      "rtl_module": "openpif_sram_fl_int",
+      "file": "rtl/mem/openpif_sram_fl_int.sv",
+      "block": "rename/freelist",
+      "type": "flop_array",
+      "banks": 1,
+      "depth": 288,
+      "depth_per_bank": 288,
+      "width": 9,
+      "ports": {
+        "r": "CORE_WIDTH",
+        "w": "CORE_WIDTH",
+        "per_bank": false
+      },
+      "latency_cycles": 0,
+      "rdlat": 0,
+      "write_mask_granularity_bits": 9,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 2592,
+      "payload_bits": 2592,
+      "sram_list_ref": null,
+      "notes": "288 项 × PREG_W=9 的 FIFO：6 pop（rename 每拍最多 6 个整数目的）+ 6 push（退休释放 old_preg）。head/tail/计数留 RTL flop，checkpoint 只快照 head/tail（见 CKPT）。这是 rename_dispatch.md §3「位图 + 轮转游标」的替代实现（FIFO 形态，快照 34 bit 而非 448 bit）；两种实现互斥，backend 波次按 FIFO 落地，§3 需同步更新。同拍 pop/push 不命中同项（S2 反压保证），写优先读关闭。RDLAT=0、整字写、无校验位、无复位端口（reset/rebuild 路径写满）。无对应 vendor 宏，综合按 blackbox 保持。"
+    },
+    {
+      "id": "FREELIST_FP",
+      "name": "Floating-point physical-register free list (FIFO)",
+      "rtl_module": "openpif_sram_fl_fp",
+      "file": "rtl/mem/openpif_sram_fl_fp.sv",
+      "block": "rename/freelist",
+      "type": "flop_array",
+      "banks": 1,
+      "depth": 160,
+      "depth_per_bank": 160,
+      "width": 9,
+      "ports": {
+        "r": "CORE_WIDTH",
+        "w": "CORE_WIDTH",
+        "per_bank": false
+      },
+      "latency_cycles": 0,
+      "rdlat": 0,
+      "write_mask_granularity_bits": 9,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 1440,
+      "payload_bits": 1440,
+      "sram_list_ref": null,
+      "notes": "PRF_FP_ENTRIES=160 项 × PREG_W=9（fp 也用 9 bit 广播标签，指针本身 8 bit mod 160）。6 pop / 6 push，与 FREELIST_INT 同构。checkpoint 只快照 head/tail（8+8 bit）。RDLAT=0、整字写、无校验位、无复位端口。无对应 vendor 宏，综合按 blackbox 保持。"
+    },
+    {
+      "id": "CKPT",
+      "name": "RAT + freelist checkpoint snapshots",
+      "rtl_module": "openpif_sram_rat_ckpt",
+      "file": "rtl/mem/openpif_sram_rat_ckpt.sv",
+      "block": "rename/ckpt",
+      "type": "flop_array",
+      "banks": 1,
+      "depth": 8,
+      "depth_per_bank": 8,
+      "width": 611,
+      "ports": {
+        "r": 1,
+        "w": 1,
+        "per_bank": false
+      },
+      "latency_cycles": 0,
+      "rdlat": 0,
+      "write_mask_granularity_bits": 611,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 2444,
+      "payload_bits": 2444,
+      "sram_list_ref": null,
+      "notes": "4 个 checkpoint × 611 bit = int RAT 32×9 (288) + fp RAT 32×9 (288) + int freelist head/tail (9+9) + fp freelist head/tail (8+8) + valid 1。分配 ≤1/拍（S3 只允许整组不切分），恢复 1 拍整块读回，故 1R/1W。valid 位在字内并参与 S3 判定，不得留在 RTL flop。RDLAT=0、整字写、无校验位、无复位端口。宽度组成必须与 rename 字段顺序同步（本条 notes 为准）。"
+    },
+    {
+      "id": "ROB",
+      "name": "Reorder buffer entries",
+      "rtl_module": "openpif_sram_rob",
+      "file": "rtl/mem/openpif_sram_rob.sv",
+      "block": "rob",
+      "type": "flop_array",
+      "banks": 8,
+      "depth": 256,
+      "depth_per_bank": 32,
+      "width": 234,
+      "ports": {
+        "r": 2,
+        "w": 2,
+        "per_bank": true
+      },
+      "latency_cycles": 0,
+      "rdlat": 0,
+      "write_mask_granularity_bits": 234,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 59904,
+      "payload_bits": 59904,
+      "sram_list_ref": null,
+      "notes": "256 项 × $bits(rob_entry_t)=234（rename_dispatch.md §5）；8 bank × 32 项，bank=tag[2:0]、项=tag[7:3]，每 bank 2R/2W。端口角色：rd0=退休读（6 连续 tag → 6 bank）、rd1=更新 RMW 读、wr0=dispatch（6 连续 tag → 6 bank）、wr1=就地更新（WB 完成/异常、store 提交、串行完成）。RMW 为组合 read→merge→write，同拍完成；约束是每 bank 每拍 ≤1 个更新地址（多个更新落同一 bank 由消费方分拍）。valid 位在字内但 flush 要 1 拍清 256 项 → openpif_rob 的 valid_q[255:0] 才是权威掩码，阵列 valid 只是 dispatch 快照，不得用于退休/flush 判定。RDLAT=0、整字写、无校验位、无复位端口。"
+    },
+    {
+      "id": "IQ_ALU",
+      "name": "Integer ALU issue queue",
+      "rtl_module": "openpif_sram_iq_alu",
+      "file": "rtl/mem/openpif_sram_iq_alu.sv",
+      "block": "issue/int",
+      "type": "flop_array",
+      "banks": 1,
+      "depth": 48,
+      "depth_per_bank": 48,
+      "width": 203,
+      "ports": {
+        "r": 4,
+        "w": 6,
+        "per_bank": false
+      },
+      "latency_cycles": 0,
+      "rdlat": 0,
+      "write_mask_granularity_bits": 203,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 9744,
+      "payload_bits": 9744,
+      "sram_list_ref": null,
+      "notes": "48 项 × 203 bit（backend.md §3.2），int IQ 的 ALU 分区（P0-P2）。6 写 = dispatch（6 lane 可能同拍全落本分区），4 读 = 3 个 ALU 发射口 + 1 预留。203 bit 中 valid/src_ready[2:0]/replay_pri 共 5 bit 只是 dispatch 快照：唤醒按 src_preg 广播、同拍可命中任意多项，定址写口无法表达，权威副本必须留在 openpif_iq_int 的 flop，阵列这 5 bit 不得读回参与就绪/选择。RDLAT=0、整字写、无校验位、无复位端口。"
+    },
+    {
+      "id": "IQ_MULDIV",
+      "name": "Integer MUL/DIV issue queue",
+      "rtl_module": "openpif_sram_iq_muldiv",
+      "file": "rtl/mem/openpif_sram_iq_muldiv.sv",
+      "block": "issue/int",
+      "type": "flop_array",
+      "banks": 1,
+      "depth": 16,
+      "depth_per_bank": 16,
+      "width": 203,
+      "ports": {
+        "r": 1,
+        "w": 6,
+        "per_bank": false
+      },
+      "latency_cycles": 0,
+      "rdlat": 0,
+      "write_mask_granularity_bits": 203,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 3248,
+      "payload_bits": 3248,
+      "sram_list_ref": null,
+      "notes": "16 项 × 203 bit，int IQ 的 MUL-DIV 分区（P4，MUL/DIV 共用 1 口）。6 写 = dispatch，1 读 = P4 发射口。pipe_busy 只阻塞 grant，不改阵列。5 个 live 位（valid/src_ready/replay_pri）同 IQ_ALU：dispatch 快照，权威副本在 openpif_iq_int flop。RDLAT=0、整字写、无校验位、无复位端口。"
+    },
+    {
+      "id": "IQ_BR",
+      "name": "Integer branch/CSR issue queue",
+      "rtl_module": "openpif_sram_iq_br",
+      "file": "rtl/mem/openpif_sram_iq_br.sv",
+      "block": "issue/int",
+      "type": "flop_array",
+      "banks": 1,
+      "depth": 64,
+      "depth_per_bank": 64,
+      "width": 203,
+      "ports": {
+        "r": 1,
+        "w": 6,
+        "per_bank": false
+      },
+      "latency_cycles": 0,
+      "rdlat": 0,
+      "write_mask_granularity_bits": 203,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 12992,
+      "payload_bits": 12992,
+      "sram_list_ref": null,
+      "notes": "64 项 × 203 bit，int IQ 的 BR 分区（P3，ALU/BR 口，CSR/SYS 共享）。6 写 = dispatch，1 读 = P3。br_mask/br_id 在 dispatch 写入后不变；serializing 的发射互锁在 issue_sel，不在本阵列。5 个 live 位同上，权威副本在 openpif_iq_int flop。RDLAT=0、整字写、无校验位、无复位端口。"
+    },
+    {
+      "id": "IQ_FP",
+      "name": "Floating-point issue queue",
+      "rtl_module": "openpif_sram_iq_fp",
+      "file": "rtl/mem/openpif_sram_iq_fp.sv",
+      "block": "issue/fp",
+      "type": "flop_array",
+      "banks": 1,
+      "depth": 40,
+      "depth_per_bank": 40,
+      "width": 203,
+      "ports": {
+        "r": 1,
+        "w": 6,
+        "per_bank": false
+      },
+      "latency_cycles": 0,
+      "rdlat": 0,
+      "write_mask_granularity_bits": 203,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 8120,
+      "payload_bits": 8120,
+      "sram_list_ref": null,
+      "notes": "40 项 × 203 bit，fp IQ（FMA/转换/除法共享，P5，FDSU 占用期 P5 阻塞）。6 写 = dispatch，1 读 = P5。fflags 不入 IQ 项（dst_arch[2]=0 哨兵，执行期经 wb_fflags 写 ROB）。5 个 live 位同上，权威副本在 openpif_iq_fp flop。RDLAT=0、整字写、无校验位、无复位端口。"
+    },
+    {
+      "id": "IQ_MEM",
+      "name": "Memory issue queue",
+      "rtl_module": "openpif_sram_iq_mem",
+      "file": "rtl/mem/openpif_sram_iq_mem.sv",
+      "block": "issue/mem",
+      "type": "flop_array",
+      "banks": 1,
+      "depth": 96,
+      "depth_per_bank": 96,
+      "width": 203,
+      "ports": {
+        "r": 2,
+        "w": 6,
+        "per_bank": false
+      },
+      "latency_cycles": 0,
+      "rdlat": 0,
+      "write_mask_granularity_bits": 203,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 19488,
+      "payload_bits": 19488,
+      "sram_list_ref": null,
+      "notes": "96 项 × 203 bit（2 lane × 48，P6/P7 两个 AGU 口）。6 写 = dispatch，2 读 = lane0 最老 load + lane1 次老项；lsu_port_free!=11 时多出项 port_deny，不 replay、不写阵列。5 个 live 位同上，权威副本在 openpif_iq_mem flop。RDLAT=0、整字写、无校验位、无复位端口。"
+    },
+    {
+      "id": "LSU_LQ",
+      "name": "Load queue entries",
+      "rtl_module": "openpif_sram_lq",
+      "file": "rtl/mem/openpif_sram_lq.sv",
+      "block": "lsu/lq",
+      "type": "flop_array",
+      "banks": 1,
+      "depth": 128,
+      "depth_per_bank": 128,
+      "width": 167,
+      "ports": {
+        "r": 130,
+        "w": 2,
+        "per_bank": false
+      },
+      "latency_cycles": 0,
+      "rdlat": 0,
+      "write_mask_granularity_bits": 167,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 20608,
+      "payload_bits": 20608,
+      "sram_list_ref": null,
+      "notes": "128 项 × $bits(lsu_lq_entry_t)=161（memory.md §3）。2 个外部功能读口（rd_idx 单口读 + replay 选中项细节读）+ 128 个地址钉死的直通 tap（包装 all_o[127:0][160:0]，共 20608 bit 一个输出口），供 replay/老化扫描一拍看全 128 项，无需 128:1 mux；r=130 已含 tap，物理存储仍是 128×161。2 写 = 2 lane 分配。RDLAT=0、整字写、无校验位、无复位端口。注意：completed/replay_pend/waiting/wait_mshr 等 live 位在字内，但只有 2 个写口，对已存在项的就地更新必须读—改—写（RDLAT=0 组合读 + 沿写），因此每拍总写操作（2 alloc + 就地更新）≤2；若某拍需要 2 个 alloc 加 2 个更新，消费方拆拍或把该位留在 openpif_lq 的 flop。"
+    },
+    {
+      "id": "LSU_SQ",
+      "name": "Store queue entries",
+      "rtl_module": "openpif_sram_sq",
+      "file": "rtl/mem/openpif_sram_sq.sv",
+      "block": "lsu/sq",
+      "type": "flop_array",
+      "banks": 1,
+      "depth": 96,
+      "depth_per_bank": 96,
+      "width": 203,
+      "ports": {
+        "r": 97,
+        "w": 2,
+        "per_bank": false
+      },
+      "latency_cycles": 0,
+      "rdlat": 0,
+      "write_mask_granularity_bits": 203,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 18912,
+      "payload_bits": 18912,
+      "sram_list_ref": null,
+      "notes": "96 项 × $bits(lsu_sq_entry_t)=197（memory.md §3）。字布局 MSB 起：[196] pair（成对 store 标记，I-110）、[195:132] data2（第二笔 8 B/4 B 被存值）、[131:0] 原 132 bit 项（valid/committed/wb_ack/fault/lo_done/nc/mmio/is_sc/size/rob_tag/seq/pa/data）。1 个外部功能读口（drain：最老 committed && !wb_ack）+ 96 个地址钉死的直通 tap（包装 all_o[95:0][196:0]，共 18912 bit 一个输出口），供 st_fwd 的 96 路 CAM 当拍全量可见；CAM 只比较 pa/seq/宽度语义，pair/data2 不参与比较。2 写 = 2 lane 分配。RDLAT=0、整字写、无校验位、无复位端口。就地更新（wb_ack/fault/lo_done/flush）同样走读—改—写，每拍总写操作 ≤2。"
+    },
+    {
+      "id": "MMU_ITLB",
+      "name": "ITLB entries (fully associative)",
+      "rtl_module": "openpif_sram_itlb",
+      "file": "rtl/mem/openpif_sram_itlb.sv",
+      "block": "mmu/itlb",
+      "type": "flop_array",
+      "banks": 1,
+      "depth": 32,
+      "depth_per_bank": 32,
+      "width": 87,
+      "ports": {
+        "r": 32,
+        "w": 1,
+        "per_bank": false
+      },
+      "latency_cycles": 0,
+      "rdlat": 0,
+      "write_mask_granularity_bits": 87,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 2784,
+      "payload_bits": 2784,
+      "sram_list_ref": null,
+      "notes": "32 项 × $bits(mmu_entry_t)=87（pma6 | napot1 | global1 | size2 | pbmt2 | perm4 | ppn28 | asid16 | vpn27，openpif_mmu_pkg 位序，I-330 attr 进项）。全相联：CAM 比较在 openpif_itlb 内完成，本阵列只存 payload，所以读口是 32 个地址钉死的直通 tap（包装 all_o[31:0][86:0] = 2784 bit 一个输出端口，无 32:1 mux），r=32 已含 tap、没有独立的功能读口。1 写 = 填充分配（rr 指针）。RDLAT=0、整字写、无校验位、无复位端口；valid 不在阵列内——由 openpif_itlb 的 valid_q 持有并可复位（guideline §6：valid/flush 属控制路径必须 flop）。无对应 vendor 宏（SRAM-14/15 只覆盖 L2 jTLB），综合按 blackbox 保持。"
+    },
+    {
+      "id": "MMU_DTLB",
+      "name": "DTLB entries (fully associative)",
+      "rtl_module": "openpif_sram_dtlb",
+      "file": "rtl/mem/openpif_sram_dtlb.sv",
+      "block": "mmu/dtlb",
+      "type": "flop_array",
+      "banks": 1,
+      "depth": 48,
+      "depth_per_bank": 48,
+      "width": 87,
+      "ports": {
+        "r": 48,
+        "w": 1,
+        "per_bank": false
+      },
+      "latency_cycles": 0,
+      "rdlat": 0,
+      "write_mask_granularity_bits": 87,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 4176,
+      "payload_bits": 4176,
+      "sram_list_ref": null,
+      "notes": "48 项 × $bits(mmu_entry_t)=87（与 MMU_ITLB 同字格式，A-230 attr 进项；2 lane 共享一份 CAM）。全相联：读口是 48 个地址钉死的直通 tap（包装 all_o[47:0][86:0] = 4176 bit 一个输出端口，无 48:1 mux），r=48 已含 tap。1 写 = 填充分配。RDLAT=0、整字写、无校验位、无复位端口；valid 由 openpif_dtlb 的 valid_q 持有。深度 48 不是 2 的幂：写地址 6 bit（$clog2(48)），消费方必须在 47 处显式回绕，48..63 是未接线编码。无对应 vendor 宏，综合按 blackbox 保持。"
+    },
+    {
+      "id": "MMU_L2TLB_SIZE",
+      "name": "L2 TLB page-size side array",
+      "rtl_module": "openpif_sram_l2tlb_size",
+      "file": "rtl/mem/openpif_sram_l2tlb_size.sv",
+      "block": "mmu/l2tlb",
+      "type": "flop_array",
+      "banks": 1,
+      "depth": 128,
+      "depth_per_bank": 128,
+      "width": 16,
+      "ports": {
+        "r": 1,
+        "w": 1,
+        "per_bank": false
+      },
+      "latency_cycles": 1,
+      "rdlat": 1,
+      "write_mask_granularity_bits": 2,
+      "check": {
+        "kind": "none",
+        "gran_bits": 0,
+        "bits_per_word": 0,
+        "correct": "n/a"
+      },
+      "size_bits": 2048,
+      "payload_bits": 2048,
+      "sram_list_ref": null,
+      "notes": "128 组 × 8 way × 2 bit = 2048 bit；物理字 16 bit（= 8 way × size[1:0]，way w 在 [2w+1:2w]），写掩码粒度 2 bit = 一个 way。1 读 = 按 set 读整组（RDLAT=1，与 openpif_sram_l2tlb 的查表拍对齐，一次拿到 8 个 way 的 size）；1 写 = set + way（wr_way 经 1<<way 变成 8 位写掩码，其余 way 位保留）。不把 openpif_sram_l2tlb 行宽从 80 加到 82 的理由：80 bit 位序是 mmu_pkg::mmu_entry_to_l2/from_l2、mmu_l2_parity（32+32+16 → 3 位）与 wrapper CAM 切片的既有契约，加宽要同时改映射函数、奇偶分组和所有消费方字宽，而 size 只在填充分配时写一次、命中拍才读回。一致性由「同拍同 set/way 写入」保证：invalidate 只清主阵列 valid 位，size 在其为 0 时 don't-care，因此不存在两份有效来源。无校验位、无复位端口。"
+    }
+  ],
+  "totals": {
+    "count": 38,
+    "size_bits": 12861176,
+    "size_bytes": 1607647,
+    "payload_bits": 11220456,
+    "payload_bytes": 1402557
+  },
+  "assumptions": [
+    "plan/ongoing/phase3_rtl_plan.md \u00a72.1 \u5199\u300cL1I tag 512 sets \u00d7 8 way\u300d\uff0c\u4f46 openpif_params_pkg \u7684 L1I_SETS=128\u3001frontend.md \u00a73 \u4e5f\u662f 128 set\uff0864 KB \u00f7 64 B \u00f7 8\uff09\uff1b\u6e05\u5355\u53d6 128 set\uff0c512 \u89c6\u4e3a\u65e7\u53e3\u5f84\u6b8b\u7559\u3002",
+    "L1I \u7684 way_pred\uff083 bit/\u7ec4\uff09\u662f\u6bcf set \u5143\u6570\u636e\uff0c\u4e0d\u91cd\u590d\u5b58\u8fdb 8 \u4e2a way \u9879\uff1b\u5b83\u5c5e l1i \u7684 flop \u9635\u5217\uff08128\u00d73=384 bit\uff09\uff0c\u4e0d\u5728\u672c\u6e05\u5355\u3002",
+    "L2 DATA \u7684\u5b8f\u8bbf\u95ee RDLAT=2\uff0c`L2_DATA_LAT=3` \u7684\u5269\u4f59 1 \u62cd\u662f setup/output \u5bc4\u5b58\u5668\uff08l2_bus.md \u00a75\uff09\uff1bL2 TAG \u540c\u7406\uff08L2_TAG_LAT=2 \u5373 RDLAT\uff09\u3002",
+    "L2 state RAM\uff08MESI+dirty\uff09\u6309 sram_list.md SRAM-07 \u7684\u300c8 bit \u7c92\u5ea6 + 5 bit ECC\u300d\u5efa\u6a21\uff1bl2_bus.md \u00a74 \u7684\u300c\u4ec5 dirty \u4f4d\u590d\u5236\uff0c\u65e0 ECC\u300d\u4e0e\u4e4b\u51b2\u7a81\uff0c\u5f85\u89c4\u683c owner \u88c1\u51b3\u3002",
+    "PRF int/fp \u7528 flop \u6a21\u578b\uff08plan \u00a72.1 \u5141\u8bb8\uff09\uff0c\u56e0\u6b64 latency_cycles=0 \u4e14\u65e0\u6821\u9a8c\uff1b\u6362\u771f\u5b8f\u5fc5\u987b\u91cd\u7b97\u8bfb\u53e3\u590d\u5236\u4efd\u6570\u4e0e\u9762\u79ef\u3002",
+    "\u6240\u6709\u9635\u5217\u90fd\u4e0d\u5e26\u590d\u4f4d\u7aef\u53e3\uff1a\u5185\u5bb9\u6e05\u7a7a\u8d70\u786c\u4ef6 invalidate/\u8f6f\u4ef6 fence\uff08sram_list.md \u00a71.1 / A-19\uff09\uff1b\u4eff\u771f\u672a\u521d\u59cb\u5316\u8bfb\u4e3a X\uff08BPU \u8868\u6309 miss \u5904\u7406\uff09\u3002",
+    "rename/rob \u9635\u5217\uff08RAT/FREELIST/CKPT/ROB/IQ\uff09\u5747\u4e3a type=flop_array\uff1a\u5b83\u4eec\u9700\u8981\u540c\u62cd\u591a\u5199/\u591a\u8bfb\u3001\u4e14\u8bfb\u5ef6\u8fdf\u5fc5\u987b\u4e3a 0\uff08R1 \u5f53\u62cd\u67e5\u8868\u3001I1 \u9009\u62e9\uff09\uff0c1R1W \u5b8f\u65e0\u6cd5\u63d0\u4f9b\u3002\u65e0\u5bf9\u5e94 vendor \u5b8f\uff0c\u7efc\u5408\u6309 blackbox \u4fdd\u6301\u3002",
+    "FREELIST_INT/FP \u6309 FIFO \u5f62\u6001\u5efa\u6a21\uff086 pop/6 push\uff09\uff0crename_dispatch.md \u00a73 \u5199\u7684\u662f\u300c\u4f4d\u56fe + \u8f6e\u8f6c\u6e38\u6807\u300d\uff08int 297 b / fp 169 b\uff0c\u5feb\u7167 448 b\uff09\u3002\u4e24\u79cd\u5b9e\u73b0\u4e92\u65a5\uff1abackend \u6ce2\u6b21\u6309 FIFO \u843d\u5730\uff08\u5feb\u7167\u4ec5 head/tail 34 b\uff0cCKPT=611 b\uff09\uff1b\u89c4\u683c \u00a73 \u5f85\u540c\u6b65\uff0c\u672a\u540c\u6b65\u524d\u4ee5\u672c\u6e05\u5355\u884c\u4e0e CKPT \u5bbd\u5ea6\u4e3a\u51c6\u3002",
+    "IQ_* \u7684 203 bit \u5305\u542b valid/src_ready[2:0]/replay_pri \u5171 5 bit\uff0c\u4f46\u5524\u9192\u6309 src_preg \u5e7f\u64ad\u3001\u540c\u62cd\u53ef\u547d\u4e2d\u4efb\u610f\u591a\u9879\uff0c\u5b9a\u5740\u5199\u53e3\u65e0\u6cd5\u8868\u8fbe\uff1b\u56e0\u6b64\u8fd9 5 bit \u5728\u9635\u5217\u91cc\u53ea\u662f dispatch \u5feb\u7167\uff0c\u6743\u5a01\u526f\u672c\u5728 IQ RTL \u7684\u9010\u9879 flop\uff0c\u4e0d\u5f97\u8bfb\u56de\u53c2\u4e0e\u5c31\u7eea/\u9009\u62e9\u3002",
+    "ROB \u5b57\u5185\u7684 valid \u4f4d\u53ea\u662f dispatch \u5feb\u7167\uff1aflush \u8981\u5728 1 \u62cd\u6e05 256 \u9879\uff0c 2W/bank \u505a\u4e0d\u5230\uff0c\u56e0\u6b64 openpif_rob \u4fdd\u7559 valid_q[255:0]\uff08\u540c completed_q/exception_q\uff09\u4f5c\u4e3a\u6743\u5a01\u63a9\u7801\u3002",
+    "RAT_INT/RAT_FP \u7684 32 \u4e2a\u5199\u53e3\u4e2d W6-W31 \u4e13\u7528\u4e8e checkpoint \u6062\u590d\uff081 \u62cd\u5199\u6ee1 32 \u9879\uff09\uff1b32 \u4e2a\u989d\u5916\u8bfb\u53e3\u662f\u5730\u5740\u9489\u6b7b\u7684\u76f4\u901a tap\uff08\u5305\u88c5 all_o\uff09\uff0c\u4e0d\u662f\u7b2c 13 \u4e2a\u529f\u80fd\u8bfb\u53e3\u3002\u6362\u771f\u5b8f\u4e0d\u53ef\u884c\uff0832 b \u9635\u5217\u4e0d\u4f1a\u7528\u5b8f\uff09\u3002",
+    "L1D_TAG 按 8 个 1024×32 单口实例（一实例一 way、地址只送 set）建模：逻辑 1024 项、物理行 8192，size_bits/payload_bits 按 8 份物理存储计（含 SEC-DED），useful_payload_bits=32768 才是有效数据。备选 1×(1024×32) 8R1W 只在供应商提供 8 读口宏时成立，本清单不假设；归一到 128 深宏需同步改 l1d 的地址宽度与 _bb 视图。",
+    "LSU_LQ/LSU_SQ 用 type=flop_array（RDLAT=0、整字写、无校验、无复位端口）：replay 扫描与 st_fwd CAM 要求一拍看全 128/96 项，1R1W 宏给不了。all_o 用地址钉死的 tap 读口实现（LQ 128 个、SQ 96 个），端口数 r 已含 tap；综合后 tap 退化为逐项直连线。写口只有 2 个（2 lane 分配），字内 live 位（completed/replay_pend/waiting/wait_mshr/wb_ack 等）的就地更新必须读—改—写，每拍总写操作 ≤2。",
+    "MMU_ITLB/MMU_DTLB 与 MMU_L2TLB_SIZE 都是 type=flop_array：uTLB 需要「一拍读全表」，1R1W 宏给不了（读口是地址钉死的直通 tap，r 已含 tap）；size 阵列需要按 set 一次吐 8 个 way。三者都不带复位端口、valid 位在消费方 RTL flop。MMU_L2TLB_SIZE 独立于 openpif_sram_l2tlb 而不把行宽 80 加到 82：主阵列 80 bit 位序（valid/global/pbmt/napot/perm/ppn/asid/vpn）是 mmu_pkg 映射函数、3 位奇偶（32+32+16）与 wrapper CAM 切片的既有契约；size 只在填充分配时写、与主阵列同拍同 set/way，主阵列 valid=0 时 size 为 don't-care（invalidate 不写 size），因此不会出现两个有效来源。"
+  ]
+}

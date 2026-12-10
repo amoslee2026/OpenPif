@@ -1,0 +1,15 @@
+{
+  "ip": "Pif_fp_max2",
+  "module": "Pif_fp_max2_52_11",
+  "params": {
+    "SIG_WIDTH": 52,
+    "EXP_WIDTH": 11
+  },
+  "widths": {
+    "a": 64,
+    "b": 64,
+    "sel": 1,
+    "z": 64,
+    "status": 8
+  }
+}

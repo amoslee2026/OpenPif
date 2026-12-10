@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# EXC-01 — SDC 引用对象均存在于设计(coverage.json 无 dangling exception refs)
+set -u
+[ -n "${OUT:-}" ] || OUT=.
+f="$OUT/coverage.json"
+[ -s "$f" ] || { echo "FAIL: no coverage.json"; exit 1; }
+python3 - "$f" <<PY
+import json, sys
+d = json.load(open(sys.argv[1]))
+dang = d.get("dangling_refs") or []
+if dang:
+    print("FAIL: %d dangling refs: %s" % (len(dang), ", ".join(
+        (x.get("ref") or "?") for x in dang[:5]))  )
+    sys.exit(1)
+print("PASS: 无 dangling exception refs")
+PY

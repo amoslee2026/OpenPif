@@ -1,0 +1,18 @@
+{
+  "ip": "Pif_fp_mult_dr",
+  "module": "Pif_fp_mult_dr_10_5_1_1_0",
+  "params": {
+    "SIG_WIDTH": 10,
+    "EXP_WIDTH": 5,
+    "USE_DENORMALS": 1,
+    "ARCH": 1,
+    "NAN_BEHAVIOR": 0
+  },
+  "widths": {
+    "a": 16,
+    "b": 16,
+    "rnd_mode": 2,
+    "z": 16,
+    "status": 8
+  }
+}

@@ -1,0 +1,279 @@
+
+Discarded input sections
+
+ .text          0x0000000000000000        0x0 testbenchs/coremark-xpack-i10/obj-10/core_list_join.o
+ .data          0x0000000000000000        0x0 testbenchs/coremark-xpack-i10/obj-10/core_list_join.o
+ .bss           0x0000000000000000        0x0 testbenchs/coremark-xpack-i10/obj-10/core_list_join.o
+ .text.calc_func
+                0x0000000000000000       0xe6 testbenchs/coremark-xpack-i10/obj-10/core_list_join.o
+ .text.cmp_complex
+                0x0000000000000000      0x1ba testbenchs/coremark-xpack-i10/obj-10/core_list_join.o
+ .text.cmp_idx  0x0000000000000000       0x4a testbenchs/coremark-xpack-i10/obj-10/core_list_join.o
+ .text.copy_info
+                0x0000000000000000       0x12 testbenchs/coremark-xpack-i10/obj-10/core_list_join.o
+ .text.core_list_insert_new
+                0x0000000000000000       0x4a testbenchs/coremark-xpack-i10/obj-10/core_list_join.o
+ .text.core_list_remove
+                0x0000000000000000       0x1a testbenchs/coremark-xpack-i10/obj-10/core_list_join.o
+ .text.core_list_undo_remove
+                0x0000000000000000       0x14 testbenchs/coremark-xpack-i10/obj-10/core_list_join.o
+ .text.core_list_find
+                0x0000000000000000       0x36 testbenchs/coremark-xpack-i10/obj-10/core_list_join.o
+ .text.core_list_reverse
+                0x0000000000000000       0x72 testbenchs/coremark-xpack-i10/obj-10/core_list_join.o
+ .text.core_list_mergesort
+                0x0000000000000000      0x2fe testbenchs/coremark-xpack-i10/obj-10/core_list_join.o
+ .comment       0x0000000000000000       0x34 testbenchs/coremark-xpack-i10/obj-10/core_list_join.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 testbenchs/coremark-xpack-i10/obj-10/core_list_join.o
+ .text          0x0000000000000000        0x0 testbenchs/coremark-xpack-i10/obj-10/core_main.o
+ .data          0x0000000000000000        0x0 testbenchs/coremark-xpack-i10/obj-10/core_main.o
+ .bss           0x0000000000000000        0x0 testbenchs/coremark-xpack-i10/obj-10/core_main.o
+ .rodata.str1.8
+                0x0000000000000000       0x16 testbenchs/coremark-xpack-i10/obj-10/core_main.o
+ .data.mem_name
+                0x0000000000000000       0x18 testbenchs/coremark-xpack-i10/obj-10/core_main.o
+ .comment       0x0000000000000000       0x34 testbenchs/coremark-xpack-i10/obj-10/core_main.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 testbenchs/coremark-xpack-i10/obj-10/core_main.o
+ .text          0x0000000000000000        0x0 testbenchs/coremark-xpack-i10/obj-10/core_matrix.o
+ .data          0x0000000000000000        0x0 testbenchs/coremark-xpack-i10/obj-10/core_matrix.o
+ .bss           0x0000000000000000        0x0 testbenchs/coremark-xpack-i10/obj-10/core_matrix.o
+ .text.matrix_test
+                0x0000000000000000      0x804 testbenchs/coremark-xpack-i10/obj-10/core_matrix.o
+ .text.matrix_sum
+                0x0000000000000000       0x6a testbenchs/coremark-xpack-i10/obj-10/core_matrix.o
+ .text.matrix_mul_const
+                0x0000000000000000      0x134 testbenchs/coremark-xpack-i10/obj-10/core_matrix.o
+ .text.matrix_add_const
+                0x0000000000000000      0x10a testbenchs/coremark-xpack-i10/obj-10/core_matrix.o
+ .text.matrix_mul_vect
+                0x0000000000000000       0xf4 testbenchs/coremark-xpack-i10/obj-10/core_matrix.o
+ .text.matrix_mul_matrix
+                0x0000000000000000      0x122 testbenchs/coremark-xpack-i10/obj-10/core_matrix.o
+ .text.matrix_mul_matrix_bitextract
+                0x0000000000000000      0x1a8 testbenchs/coremark-xpack-i10/obj-10/core_matrix.o
+ .comment       0x0000000000000000       0x34 testbenchs/coremark-xpack-i10/obj-10/core_matrix.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 testbenchs/coremark-xpack-i10/obj-10/core_matrix.o
+ .text          0x0000000000000000        0x0 testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+ .data          0x0000000000000000        0x0 testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+ .bss           0x0000000000000000        0x0 testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+ .text.barebones_clock
+                0x0000000000000000        0x6 testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+ .text.uart_send_char
+                0x0000000000000000        0xa testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+ .comment       0x0000000000000000       0x34 testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+ .text          0x0000000000000000        0x0 testbenchs/coremark-xpack-i10/obj-10/core_state.o
+ .data          0x0000000000000000        0x0 testbenchs/coremark-xpack-i10/obj-10/core_state.o
+ .bss           0x0000000000000000        0x0 testbenchs/coremark-xpack-i10/obj-10/core_state.o
+ .text.core_state_transition
+                0x0000000000000000      0x252 testbenchs/coremark-xpack-i10/obj-10/core_state.o
+ .comment       0x0000000000000000       0x34 testbenchs/coremark-xpack-i10/obj-10/core_state.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 testbenchs/coremark-xpack-i10/obj-10/core_state.o
+ .text          0x0000000000000000        0x0 testbenchs/coremark-xpack-i10/obj-10/core_util.o
+ .data          0x0000000000000000        0x0 testbenchs/coremark-xpack-i10/obj-10/core_util.o
+ .bss           0x0000000000000000        0x0 testbenchs/coremark-xpack-i10/obj-10/core_util.o
+ .text.crcu8    0x0000000000000000       0x26 testbenchs/coremark-xpack-i10/obj-10/core_util.o
+ .comment       0x0000000000000000       0x34 testbenchs/coremark-xpack-i10/obj-10/core_util.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 testbenchs/coremark-xpack-i10/obj-10/core_util.o
+ .text          0x0000000000000000        0x0 testbenchs/coremark-xpack-i10/obj-10/crt0.o
+ .data          0x0000000000000000        0x0 testbenchs/coremark-xpack-i10/obj-10/crt0.o
+ .bss           0x0000000000000000        0x0 testbenchs/coremark-xpack-i10/obj-10/crt0.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+RAM              0x0000000080000000 0x0000000004000000 xrw
+*default*        0x0000000000000000 0xffffffffffffffff
+
+Linker script and memory map
+
+LOAD testbenchs/coremark-xpack-i10/obj-10/core_list_join.o
+LOAD testbenchs/coremark-xpack-i10/obj-10/core_main.o
+LOAD testbenchs/coremark-xpack-i10/obj-10/core_matrix.o
+LOAD testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+LOAD testbenchs/coremark-xpack-i10/obj-10/core_state.o
+LOAD testbenchs/coremark-xpack-i10/obj-10/core_util.o
+LOAD testbenchs/coremark-xpack-i10/obj-10/crt0.o
+LOAD $HOME/thead/refs_tools/tools/toolchain/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv64imafdc_zicsr_zaamo_zalrsc/lp64d/libgcc.a
+
+.text           0x0000000080000000     0x4f30
+ *(.text.init)
+ .text.init     0x0000000080000000       0x3e testbenchs/coremark-xpack-i10/obj-10/crt0.o
+                0x0000000080000000                _start
+ *(.text .text.*)
+ .text.core_bench_list
+                0x000000008000003e      0x884 testbenchs/coremark-xpack-i10/obj-10/core_list_join.o
+                0x000000008000003e                core_bench_list
+ .text.core_list_init
+                0x00000000800008c2      0x39a testbenchs/coremark-xpack-i10/obj-10/core_list_join.o
+                0x00000000800008c2                core_list_init
+ .text.iterate  0x0000000080000c5c      0x19c testbenchs/coremark-xpack-i10/obj-10/core_main.o
+                0x0000000080000c5c                iterate
+ .text.startup.main
+                0x0000000080000df8      0xaca testbenchs/coremark-xpack-i10/obj-10/core_main.o
+                0x0000000080000df8                main
+ .text.core_bench_matrix
+                0x00000000800018c2      0x802 testbenchs/coremark-xpack-i10/obj-10/core_matrix.o
+                0x00000000800018c2                core_bench_matrix
+ .text.core_init_matrix
+                0x00000000800020c4      0x218 testbenchs/coremark-xpack-i10/obj-10/core_matrix.o
+                0x00000000800020c4                core_init_matrix
+ .text.portable_init
+                0x00000000800022dc        0x8 testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+                0x00000000800022dc                portable_init
+ .text.portable_fini
+                0x00000000800022e4       0x14 testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+                0x00000000800022e4                portable_fini
+ .text.start_time
+                0x00000000800022f8       0x26 testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+                0x00000000800022f8                start_time
+ .text.stop_time
+                0x000000008000231e       0x26 testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+                0x000000008000231e                stop_time
+ .text.get_time
+                0x0000000080002344       0x14 testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+                0x0000000080002344                get_time
+ .text.time_in_secs
+                0x0000000080002358       0x16 testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+                0x0000000080002358                time_in_secs
+ .text.ee_printf
+                0x000000008000236e     0x178e testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+                0x000000008000236e                ee_printf
+ .text.core_bench_state
+                0x0000000080003afc      0x784 testbenchs/coremark-xpack-i10/obj-10/core_state.o
+                0x0000000080003afc                core_bench_state
+ .text.core_init_state
+                0x0000000080004280      0x436 testbenchs/coremark-xpack-i10/obj-10/core_state.o
+                0x0000000080004280                core_init_state
+ .text.get_seed_32
+                0x00000000800046b6       0x52 testbenchs/coremark-xpack-i10/obj-10/core_util.o
+                0x00000000800046b6                get_seed_32
+ .text.crcu16   0x0000000080004708       0x4a testbenchs/coremark-xpack-i10/obj-10/core_util.o
+                0x0000000080004708                crcu16
+ .text.crcu32   0x0000000080004752       0x92 testbenchs/coremark-xpack-i10/obj-10/core_util.o
+                0x0000000080004752                crcu32
+ .text.crc16    0x00000000800047e4       0x50 testbenchs/coremark-xpack-i10/obj-10/core_util.o
+                0x00000000800047e4                crc16
+ .text.check_data_types
+                0x0000000080004834        0x4 testbenchs/coremark-xpack-i10/obj-10/core_util.o
+                0x0000000080004834                check_data_types
+ *(.rodata .rodata.*)
+ *fill*         0x0000000080004838        0x0 
+ .rodata.main.str1.8
+                0x0000000080004838      0x555 testbenchs/coremark-xpack-i10/obj-10/core_main.o
+                                        0x431 (size before relaxing)
+ .rodata.ee_printf.str1.8
+                0x0000000080004d8d        0x0 testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+                                         0x31 (size before relaxing)
+ *fill*         0x0000000080004d8d        0x3 
+ .rodata.ee_printf
+                0x0000000080004d90      0x108 testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+ .rodata.str1.8
+                0x0000000080004e98        0x0 testbenchs/coremark-xpack-i10/obj-10/core_state.o
+                                         0xdd (size before relaxing)
+ .rodata.errpat
+                0x0000000080004e98       0x20 testbenchs/coremark-xpack-i10/obj-10/core_state.o
+ .rodata.scipat
+                0x0000000080004eb8       0x20 testbenchs/coremark-xpack-i10/obj-10/core_state.o
+ .rodata.floatpat
+                0x0000000080004ed8       0x20 testbenchs/coremark-xpack-i10/obj-10/core_state.o
+ .rodata.intpat
+                0x0000000080004ef8       0x20 testbenchs/coremark-xpack-i10/obj-10/core_state.o
+ .rodata.get_seed_32
+                0x0000000080004f18       0x18 testbenchs/coremark-xpack-i10/obj-10/core_util.o
+ *(.srodata .srodata.*)
+
+.rela.dyn       0x0000000080004f30        0x0
+ .rela.text.init
+                0x0000000080004f30        0x0 testbenchs/coremark-xpack-i10/obj-10/core_list_join.o
+                0x0000000080004f30                . = ALIGN (0x10)
+
+.data           0x0000000080004f30       0x18
+ *(.data .data.*)
+ *(.sdata .sdata.*)
+ .sdata.default_num_contexts
+                0x0000000080004f30        0x4 testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+                0x0000000080004f30                default_num_contexts
+ *fill*         0x0000000080004f34        0x4 
+ .sdata.g_iterations
+                0x0000000080004f38        0x8 testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+                0x0000000080004f38                g_iterations
+ .sdata.seed4_volatile
+                0x0000000080004f40        0x4 testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+                0x0000000080004f40                seed4_volatile
+ .sdata.seed3_volatile
+                0x0000000080004f44        0x4 testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+                0x0000000080004f44                seed3_volatile
+                0x0000000080004f50                . = ALIGN (0x10)
+                0x0000000080004f50                __bss_start = .
+
+.bss            0x0000000080004f48      0x810
+ *(.sbss .sbss.*)
+ .sbss.stop_time_val
+                0x0000000080004f48        0x8 testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+ .sbss.start_time_val
+                0x0000000080004f50        0x8 testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+ .sbss.g_stop_cycle
+                0x0000000080004f58        0x8 testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+                0x0000000080004f58                g_stop_cycle
+ .sbss.g_start_cycle
+                0x0000000080004f60        0x8 testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+                0x0000000080004f60                g_start_cycle
+ .sbss.g_stop_instret
+                0x0000000080004f68        0x8 testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+                0x0000000080004f68                g_stop_instret
+ .sbss.g_start_instret
+                0x0000000080004f70        0x8 testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+                0x0000000080004f70                g_start_instret
+ .sbss.seed5_volatile
+                0x0000000080004f78        0x4 testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+                0x0000000080004f78                seed5_volatile
+ .sbss.seed2_volatile
+                0x0000000080004f7c        0x4 testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+                0x0000000080004f7c                seed2_volatile
+ .sbss.seed1_volatile
+                0x0000000080004f80        0x4 testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+                0x0000000080004f80                seed1_volatile
+ *(.bss .bss.*)
+ *fill*         0x0000000080004f84        0x4 
+ .bss.static_memblk
+                0x0000000080004f88      0x7d0 testbenchs/coremark-xpack-i10/obj-10/core_main.o
+                0x0000000080004f88                static_memblk
+ *(COMMON)
+                0x0000000080005760                . = ALIGN (0x10)
+                0x0000000080005760                __bss_end = .
+                0x0000000080005f60                __global_pointer$ = (. + 0x800)
+                0x0000000080005760                . = ALIGN (0x10)
+                0x0000000080015760                . = (. + 0x10000)
+                0x0000000080015760                _stack_top = .
+                0x0000000080001000                tohost = 0x80001000
+                0x0000000080001008                fromhost = 0x80001008
+
+/DISCARD/
+ *(.comment)
+ *(.note*)
+ *(.eh_frame*)
+OUTPUT(testbenchs/coremark-xpack-i10/coremark-10.elf elf64-littleriscv)
+
+.riscv.attributes
+                0x0000000000000000       0x9f
+ .riscv.attributes
+                0x0000000000000000       0x9f testbenchs/coremark-xpack-i10/obj-10/core_list_join.o
+ .riscv.attributes
+                0x000000000000009f       0x9f testbenchs/coremark-xpack-i10/obj-10/core_main.o
+ .riscv.attributes
+                0x000000000000013e       0x9f testbenchs/coremark-xpack-i10/obj-10/core_matrix.o
+ .riscv.attributes
+                0x00000000000001dd       0x9f testbenchs/coremark-xpack-i10/obj-10/core_portme.o
+ .riscv.attributes
+                0x000000000000027c       0x9f testbenchs/coremark-xpack-i10/obj-10/core_state.o
+ .riscv.attributes
+                0x000000000000031b       0x9f testbenchs/coremark-xpack-i10/obj-10/core_util.o
+ .riscv.attributes
+                0x00000000000003ba       0x9d testbenchs/coremark-xpack-i10/obj-10/crt0.o

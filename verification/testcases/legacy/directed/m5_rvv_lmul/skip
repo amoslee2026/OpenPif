@@ -1,0 +1,1 @@
+m5_rvv_lmul 本地取证（W9-T1，LMUL>1 证据）：用例自身 .S 头部写明「只用于本地取证、不进交付集、交付前删除」⇒ 不出现在 directed 强制回归；LMUL 口径由 m5_rvv（在册）+ unit vu 套件覆盖

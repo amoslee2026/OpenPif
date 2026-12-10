@@ -1,0 +1,41 @@
+# 存量超限代码文件基线 — spec/design/guidelines/logic_implementation_guideline.md §1 文件规模 / §9 门禁
+# 规则：单文件 ≤600 行（含注释与空行）。本表只允许持平或下降；实质性修改该文件时必须先拆分。
+# 机检：python3 utils/code_size_check.py（新增未登记的超限文件 = FAIL；本表行数增长 = FAIL）
+# 格式：file<TAB>baseline_lines<TAB>owner<TAB>split_plan（# 为注释，列间用 TAB）
+rtl/core/openpif_core_top.sv	2711	integration	拆 pipeline 接线 / retire / flush 子模块
+rtl/l2/openpif_l2.sv	1586	rtl-l2	拆 tag / data / mshr 三文件
+rtl/decode/openpif_decode_pkg.sv	1094	rtl-front	按扩展拆 package（基础 / RVC / 融合）
+rtl/frontend/openpif_fetch_top.sv	824	rtl-front	拆 icache 接口与 pipe 顶层
+rtl/frontend/openpif_fetch_pipe.sv	823	rtl-front	拆对齐 / uop 生成
+rtl/csr/openpif_csr.sv	712	rtl-csr	拆 CSR 文件 / trap / PMP
+rtl/rename/openpif_rename_top.sv	699	rtl-back	拆 RAT / freelist 接线
+rtl/exec/openpif_exec_top.sv	605	rtl-exec	拆 MUL / DIV / FPU 接线
+rtl/issue/openpif_iq.sv	618	rtl-back	PMU 影子（src_ld/lduse）与 5 分区状态同文件；可拆 PMU 观测口
+models/model_v2/cfg/cfg.go	1042	model	拆配置表与预设（openpif / cand 预设）
+models/model_v2/cmd/coremark/main.go	855	model	拆 flag / 输出 / runner
+models/model_v2/cmd/pipe/main.go	787	model	拆 pipeline 统计与输出
+models/model_v2/cmd/traceexport/main.go	1032	model	拆 trace 解析与导出格式
+models/model_v2/core/bpu_struct.go	834	model	拆 BPU 结构候选（TAGE / 结构实验）
+models/model_v2/core/core.go	2952	model	拆 fetch / rename / issue / exec / mem 状态机
+models/model_v2/core/full.go	1110	model	拆 full-pipe 流水与 retire 记账
+models/model_v2/isa/decode.go	822	model	按扩展拆 decode 表
+models/model_v2/isa/fp.go	885	model	拆 unpack / round / pack 与运算
+models/model_v2/isa/fp_fd.go	711	model	拆 D 运算 / 转换 / FMA
+models/model_v2/isa/fp_fd_test.go	645	model	拆 D 测试表
+models/model_v2/isa/isa_test.go	811	model	拆指令执行测试表
+models/model_v2/isa/zfh_test.go	1714	model	拆 FP 测试表（编码 / 值向量 / 舍入）
+utils/gen_rtl_manifest.py	640	utils	拆 AST 解析与清单输出
+verification/tb/unit/lsu/tb_lsu_top.sv	1484	integration	按 forward / replay / 异常场景拆 TB
+verification/tb/unit/rename/tb_openpif_rename_top.sv	1060	integration	拆 RAT / ROB / freelist 用例文件
+verification/tb/unit/decode/gen_directed.py	947	integration	拆编码表与生成器
+verification/tb/unit/decode/gen_crosscheck.go	810	integration	拆向量源与比对器
+verification/tb/unit/mmu/tb_tlb.sv	800	integration	拆 hit / miss / sfence 用例
+verification/tb/unit/exec/tb_exec_top.sv	774	integration	拆 ALU / branch / AGU 用例
+verification/tb/unit/rename/tb_openpif_rob.sv	751	integration	拆退休 / 异常 / 回滚用例
+verification/tb/unit/core/retire/tb_openpif_retire.sv	733	integration	拆多退休 / 异常用例
+verification/tb/unit/mmu/tb_mmu_top.sv	694	integration	拆 walk / permission 用例
+verification/tb/unit/issue/tb_openpif_issue_top.sv	688	integration	拆 wakeup / select 用例
+verification/tb/unit/l2/tb_l2_miss.sv	686	integration	拆 mshr / 替换用例
+verification/tb/unit/csr/tb_csr.sv	651	integration	拆 trap / PMP / 计数器用例
+verification/tb/unit/mmu/tb_mmu_sv39.sv	629	integration	拆页表层级用例
+verification/tb/unit/fpu/tb_fpu_top.sv	608	integration	拆 F / D / Zfh 用例

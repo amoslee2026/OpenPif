@@ -1,0 +1,12 @@
+variant	workload	elf_sha256	cycles	retired	ipc	status	verdict	note
+o2	sha	6e512f1c9ba594e23221da2bb18fa0e3c0c2c79f0a8c2638af8f9c106201a3bf	31271668	51522240	1.6476	pass/tohost	Done/clean	port build (=port/Makefile -O2)
+o3	sha	fb66be02c91d6abab6ef80f0c6c39ddc85562b42b2a73a49377649f61ea16521	30932306	51497701	1.6649	pass/tohost	Done/clean	R1 -O3+unroll
+asm	sha	d220f22f708d15441281b49000f2a0bd76bab09d179f8714dd34599e1dd57dd9	30630800	50350726	1.6438	pass/tohost	Done/clean	R2 asm v1 (ELF rebuilt by SHA_ASM_VER=1 python3 gen_sha256_asm.py)
+asm	sha	db5147df5b15451fd5fd8985944cbce5dc84d0e6b2c99921923bb18a17a3893d	30581366	50350741	1.6465	pass/tohost	Done/clean	R3 asm v2
+o2	lin	5353c208e342da2a10b9a9f1b8b616f2ae1cd03b3f75083108469f56a7038b60	161736729	60930635	0.3767	pass/tohost	Done/clean	port build (-O2)
+o3	lin	a64e2acb2137c4a2be9735cc32b0e16686549afdf98ee9c53352f4bd2417322d	85551393	60344691	0.7054	pass/tohost	Done/ERRORS	R1a -O3+unroll (rejected: ERRORS=1)
+o2u	lin	29f76df1eed5c32303941cef98288b92df9c922db659b4b700028b90b7de148a	117433751	60244863	0.513	pass/tohost	Done/ERRORS	R1b -O2+unroll all TU (rejected: ERRORS=1)
+final	lin	d35deb941a19df12eba64722383960a115a05e9c3f95c83dba354ef91073d570	121664580	60244832	0.4952	pass/tohost	Done/ERRORS	R1c linpack-TU-only -O2+unroll (rejected: ERRORS=1)
+o2	par	8e6eab181b5bca5e98fd64e81f47e31b58d5e21d4fb6b83fa20fcc3602f77bc6	227435851	180721912	0.7946	pass/tohost	Done/clean	port build (-O2)
+o3	par	8e87e289b2c156ff444e61390ed7c33e121352db9fdcba6daf641bb5210db77d	221028960	181240660	0.82	pass/tohost	Done/clean	R1d -O3+unroll
+final	suite	6af40f6e71c6e82cd489c086239db411a39f28f869831523ad463d204cdd9aad	2837065	1353937	0.4771	pass/tohost	3xDone/clean	coremark-pro-probe.elf (reduced data, merged suite smoke)

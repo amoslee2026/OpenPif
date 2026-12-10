@@ -1,0 +1,78 @@
+// openpif_vec_alu.sv — 向量整数 ALU（单 128 bit 寄存器，1 元素组/拍）
+//
+// 形态（`spec/design/microarch/rvv.md` 附录 A、`rvv_p2_wiring` 的 P2b 切片 1）：
+//   - **纯组合**：调用方给 `a/b`（已是本拍元素组的两路源）与 `sew/op`，本拍出 `y`；
+//     拍序（每拍一个 128 bit 片、LMUL 组逐片推进）由向量顶层的序列器负责，不在本模块
+//     做状态（与 `openpif_alu` 的“按 lane 出结果”同哲学）。
+//   - 元素语义**唯一出处**是 `openpif_vec_alu_pkg::vec_alu_elem`（RTL 只做打包/拆包），
+//     避免“RTL 一份、TB 一份”两套符号/移位规则。
+//   - 比较类：`y=0`、`o_mask_vld=1`，元素的 1/0 放在 `o_mask[e]`（掩码类指令据此写 v0）。
+//
+// 不做（后续切片）：乘/除/取余（VMUL/VREM，走多拍串行单元）、饱和（vxsat）、
+// 加宽/窄化、归约、置换。
+//
+// @spec-ref RVV 1.0 §11（整数算术）、§12（比较）、§4.4（移位量）
+// @spec-ref spec/design/microarch/rvv.md 附录 A
+module openpif_vec_alu
+  import openpif_params_pkg::*;
+  import openpif_types_pkg::*;    // vec_alu_op_e（Verilator 不透传包内 import）
+  import openpif_vec_alu_pkg::*;
+(
+    input  vec_alu_op_e     op,
+    input  logic [2:0]      sew,     // vsew（0..3，decode/vtype 已保证合法）
+    input  logic [VLEN-1:0] a,       // vs2（元素右对齐）
+    input  logic [VLEN-1:0] b,       // vs1 / 标量（vx 已展开）
+    output logic [VLEN-1:0] y,       // 数据类结果（比较类恒 0）
+    output logic [VLEN-1:0] o_mask,  // bit[e] = 第 e 个元素的谓词（比较类）
+    output logic            o_mask_vld
+);
+
+  logic [63:0] ra;
+
+  always_comb begin
+    y          = '0;
+    o_mask     = '0;
+    o_mask_vld = vec_alu_is_cmp(op);
+    unique case (sew)
+      3'd0: begin
+        for (int e = 0; e < 16; e++) begin
+          ra = vec_alu_elem(op, sew, {56'd0, a[e*8 +: 8]}, {56'd0, b[e*8 +: 8]});
+          if (o_mask_vld) o_mask[e] = ra[0];
+          else            y[e*8 +: 8] = ra[7:0];
+        end
+      end
+      3'd1: begin
+        for (int e = 0; e < 8; e++) begin
+          ra = vec_alu_elem(op, sew, {48'd0, a[e*16 +: 16]}, {48'd0, b[e*16 +: 16]});
+          if (o_mask_vld) o_mask[e] = ra[0];
+          else            y[e*16 +: 16] = ra[15:0];
+        end
+      end
+      3'd2: begin
+        for (int e = 0; e < 4; e++) begin
+          ra = vec_alu_elem(op, sew, {32'd0, a[e*32 +: 32]}, {32'd0, b[e*32 +: 32]});
+          if (o_mask_vld) o_mask[e] = ra[0];
+          else            y[e*32 +: 32] = ra[31:0];
+        end
+      end
+      default: begin
+        for (int e = 0; e < 2; e++) begin
+          ra = vec_alu_elem(op, sew, a[e*64 +: 64], b[e*64 +: 64]);
+          if (o_mask_vld) o_mask[e] = ra[0];
+          else            y[e*64 +: 64] = ra[63:0];
+        end
+      end
+    endcase
+  end
+
+`ifndef SYNTHESIS
+  // 结构不变量：比较类不产生数据、数据类不产生掩码
+  always_comb begin
+    if (o_mask_vld && (y != '0))
+      $error("vec_alu: compare must not drive data output");
+    if (!o_mask_vld && (o_mask != '0))
+      $error("vec_alu: data op must not drive mask output");
+  end
+`endif
+
+endmodule

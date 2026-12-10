@@ -1,0 +1,266 @@
+
+Discarded input sections
+
+ .text          0x0000000000000000        0x0 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_list_join.o
+ .data          0x0000000000000000        0x0 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_list_join.o
+ .bss           0x0000000000000000        0x0 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_list_join.o
+ .text.calc_func
+                0x0000000000000000       0xd4 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_list_join.o
+ .text.cmp_complex
+                0x0000000000000000      0x17c $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_list_join.o
+ .text.cmp_idx  0x0000000000000000       0x4a $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_list_join.o
+ .text.copy_info
+                0x0000000000000000       0x12 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_list_join.o
+ .text.core_list_insert_new
+                0x0000000000000000       0x4a $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_list_join.o
+ .text.core_list_remove
+                0x0000000000000000       0x1a $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_list_join.o
+ .text.core_list_undo_remove
+                0x0000000000000000       0x14 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_list_join.o
+ .text.core_list_find
+                0x0000000000000000       0x3c $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_list_join.o
+ .text.core_list_reverse
+                0x0000000000000000       0x72 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_list_join.o
+ .text.core_list_mergesort
+                0x0000000000000000      0x112 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_list_join.o
+ .comment       0x0000000000000000       0x46 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_list_join.o
+ .text          0x0000000000000000        0x0 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_main.o
+ .data          0x0000000000000000        0x0 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_main.o
+ .bss           0x0000000000000000        0x0 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_main.o
+ .rodata.str1.8
+                0x0000000000000000       0x16 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_main.o
+ .data.mem_name
+                0x0000000000000000       0x18 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_main.o
+ .comment       0x0000000000000000       0x46 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_main.o
+ .text          0x0000000000000000        0x0 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_matrix.o
+ .data          0x0000000000000000        0x0 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_matrix.o
+ .bss           0x0000000000000000        0x0 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_matrix.o
+ .text.matrix_test
+                0x0000000000000000      0x824 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_matrix.o
+ .text.matrix_sum
+                0x0000000000000000      0x16e $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_matrix.o
+ .text.matrix_mul_const
+                0x0000000000000000       0xde $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_matrix.o
+ .text.matrix_add_const
+                0x0000000000000000      0x10e $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_matrix.o
+ .text.matrix_mul_vect
+                0x0000000000000000       0xf4 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_matrix.o
+ .text.matrix_mul_matrix
+                0x0000000000000000      0x126 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_matrix.o
+ .text.matrix_mul_matrix_bitextract
+                0x0000000000000000       0xe8 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_matrix.o
+ .comment       0x0000000000000000       0x46 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_matrix.o
+ .text          0x0000000000000000        0x0 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+ .data          0x0000000000000000        0x0 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+ .bss           0x0000000000000000        0x0 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+ .text.barebones_clock
+                0x0000000000000000        0x6 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+ .text.uart_send_char
+                0x0000000000000000        0xa $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+ .comment       0x0000000000000000       0x46 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+ .text          0x0000000000000000        0x0 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_state.o
+ .data          0x0000000000000000        0x0 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_state.o
+ .bss           0x0000000000000000        0x0 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_state.o
+ .text.core_state_transition
+                0x0000000000000000      0x2ce $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_state.o
+ .comment       0x0000000000000000       0x46 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_state.o
+ .text          0x0000000000000000        0x0 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_util.o
+ .data          0x0000000000000000        0x0 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_util.o
+ .bss           0x0000000000000000        0x0 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_util.o
+ .text.crcu8    0x0000000000000000      0x110 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_util.o
+ .comment       0x0000000000000000       0x46 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_util.o
+ .text          0x0000000000000000        0x0 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/crt0.o
+ .data          0x0000000000000000        0x0 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/crt0.o
+ .bss           0x0000000000000000        0x0 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/crt0.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+RAM              0x0000000080000000 0x0000000004000000 xrw
+*default*        0x0000000000000000 0xffffffffffffffff
+
+Linker script and memory map
+
+LOAD $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_list_join.o
+LOAD $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_main.o
+LOAD $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_matrix.o
+LOAD $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+LOAD $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_state.o
+LOAD $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_util.o
+LOAD $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/crt0.o
+LOAD $HOME/thead/refs_tools/tools/toolchain/Xuantie-900-gcc-elf-newlib-x86_64-V2.8.1/bin/../lib/gcc/riscv64-unknown-elf/10.4.0/rv64imafdc/lp64d/libgcc.a
+
+.text           0x0000000080000000     0x53a8
+ *(.text.init)
+ .text.init     0x0000000080000000       0x3e $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/crt0.o
+                0x0000000080000000                _start
+ *(.text .text.*)
+ .text.core_bench_list
+                0x000000008000003e      0x714 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_list_join.o
+                0x000000008000003e                core_bench_list
+ .text.core_list_init
+                0x0000000080000752      0x3c8 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_list_join.o
+                0x0000000080000752                core_list_init
+ .text.iterate  0x0000000080000b1a       0x66 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_main.o
+                0x0000000080000b1a                iterate
+ .text.startup.main
+                0x0000000080000b80      0x968 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_main.o
+                0x0000000080000b80                main
+ .text.core_bench_matrix
+                0x00000000800014e8      0x80a $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_matrix.o
+                0x00000000800014e8                core_bench_matrix
+ .text.core_init_matrix
+                0x0000000080001cf2      0x1e6 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_matrix.o
+                0x0000000080001cf2                core_init_matrix
+ .text.portable_init
+                0x0000000080001ed8        0x8 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+                0x0000000080001ed8                portable_init
+ .text.portable_fini
+                0x0000000080001ee0       0x18 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+                0x0000000080001ee0                portable_fini
+ .text.start_time
+                0x0000000080001ef8       0x26 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+                0x0000000080001ef8                start_time
+ .text.stop_time
+                0x0000000080001f1e       0x26 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+                0x0000000080001f1e                stop_time
+ .text.get_time
+                0x0000000080001f44       0x14 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+                0x0000000080001f44                get_time
+ .text.time_in_secs
+                0x0000000080001f58        0xa $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+                0x0000000080001f58                time_in_secs
+ .text.ee_printf
+                0x0000000080001f62     0x16aa $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+                0x0000000080001f62                ee_printf
+ .text.core_bench_state
+                0x000000008000360c      0x9ba $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_state.o
+                0x000000008000360c                core_bench_state
+ .text.core_init_state
+                0x0000000080003fc6      0x372 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_state.o
+                0x0000000080003fc6                core_init_state
+ .text.get_seed_32
+                0x0000000080004338       0x52 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_util.o
+                0x0000000080004338                get_seed_32
+ .text.crcu16   0x000000008000438a      0x228 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_util.o
+                0x000000008000438a                crcu16
+ .text.crcu32   0x00000000800045b2      0x464 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_util.o
+                0x00000000800045b2                crcu32
+ .text.crc16    0x0000000080004a16      0x238 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_util.o
+                0x0000000080004a16                crc16
+ .text.check_data_types
+                0x0000000080004c4e        0x4 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_util.o
+                0x0000000080004c4e                check_data_types
+ *(.rodata .rodata.*)
+ *fill*         0x0000000080004c52        0x6 
+ .rodata.main.str1.8
+                0x0000000080004c58      0x51b $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_main.o
+ *fill*         0x0000000080005173        0x5 
+ .rodata.ee_printf.str1.8
+                0x0000000080005178       0x31 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+ *fill*         0x00000000800051a9        0x3 
+ .rodata.ee_printf
+                0x00000000800051ac       0x84 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+ .rodata.str1.8
+                0x0000000080005230       0xdd $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_state.o
+ *fill*         0x000000008000530d        0x3 
+ .rodata.errpat
+                0x0000000080005310       0x20 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_state.o
+ .rodata.floatpat
+                0x0000000080005330       0x20 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_state.o
+ .rodata.intpat
+                0x0000000080005350       0x20 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_state.o
+ .rodata.scipat
+                0x0000000080005370       0x20 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_state.o
+ .rodata.get_seed_32
+                0x0000000080005390       0x18 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_util.o
+ *(.srodata .srodata.*)
+
+.rela.dyn       0x00000000800053a8        0x0
+ .rela.text.init
+                0x00000000800053a8        0x0 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_list_join.o
+                0x00000000800053b0                . = ALIGN (0x10)
+
+.data           0x00000000800053a8       0x18
+ *(.data .data.*)
+ *(.sdata .sdata.*)
+ .sdata.default_num_contexts
+                0x00000000800053a8        0x4 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+                0x00000000800053a8                default_num_contexts
+ *fill*         0x00000000800053ac        0x4 
+ .sdata.g_iterations
+                0x00000000800053b0        0x8 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+                0x00000000800053b0                g_iterations
+ .sdata.seed3_volatile
+                0x00000000800053b8        0x4 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+                0x00000000800053b8                seed3_volatile
+ .sdata.seed4_volatile
+                0x00000000800053bc        0x4 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+                0x00000000800053bc                seed4_volatile
+                0x00000000800053c0                . = ALIGN (0x10)
+                0x00000000800053c0                __bss_start = .
+
+.bss            0x00000000800053c0      0x810
+ *(.sbss .sbss.*)
+ .sbss.g_start_cycle
+                0x00000000800053c0        0x8 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+                0x00000000800053c0                g_start_cycle
+ .sbss.g_start_instret
+                0x00000000800053c8        0x8 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+                0x00000000800053c8                g_start_instret
+ .sbss.g_stop_cycle
+                0x00000000800053d0        0x8 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+                0x00000000800053d0                g_stop_cycle
+ .sbss.g_stop_instret
+                0x00000000800053d8        0x8 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+                0x00000000800053d8                g_stop_instret
+ .sbss.seed1_volatile
+                0x00000000800053e0        0x4 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+                0x00000000800053e0                seed1_volatile
+ .sbss.seed2_volatile
+                0x00000000800053e4        0x4 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+                0x00000000800053e4                seed2_volatile
+ .sbss.seed5_volatile
+                0x00000000800053e8        0x4 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+                0x00000000800053e8                seed5_volatile
+ *fill*         0x00000000800053ec        0x4 
+ .sbss.start_time_val
+                0x00000000800053f0        0x8 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+ .sbss.stop_time_val
+                0x00000000800053f8        0x8 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+ *(.bss .bss.*)
+ .bss.static_memblk
+                0x0000000080005400      0x7d0 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_main.o
+                0x0000000080005400                static_memblk
+ *(COMMON)
+                0x0000000080005bd0                . = ALIGN (0x10)
+                0x0000000080005bd0                __bss_end = .
+                0x00000000800063d0                __global_pointer$ = (. + 0x800)
+                0x0000000080005bd0                . = ALIGN (0x10)
+                0x0000000080015bd0                . = (. + 0x10000)
+                0x0000000080015bd0                _stack_top = .
+                0x0000000080001000                tohost = 0x80001000
+                0x0000000080001008                fromhost = 0x80001008
+
+/DISCARD/
+ *(.comment)
+ *(.note*)
+ *(.eh_frame*)
+OUTPUT($HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/coremark-perf-i10.elf elf64-littleriscv)
+
+.riscv.attributes
+                0x0000000000000000       0x68
+ .riscv.attributes
+                0x0000000000000000       0x68 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_list_join.o
+ .riscv.attributes
+                0x0000000000000068       0x68 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_main.o
+ .riscv.attributes
+                0x00000000000000d0       0x68 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_matrix.o
+ .riscv.attributes
+                0x0000000000000138       0x68 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_portme.o
+ .riscv.attributes
+                0x00000000000001a0       0x68 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_state.o
+ .riscv.attributes
+                0x0000000000000208       0x68 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/core_util.o
+ .riscv.attributes
+                0x0000000000000270       0x64 $HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/elf/obj-perf-10/crt0.o

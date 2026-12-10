@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# git pre-commit hook（由 utils/install_git_hooks.sh 安装）
+# 作用：提交前检测仓库根目录污染（utils/check_root_clean.sh --check）。
+# 默认只警告、不阻断（本仓禁止非签核检查卡提交）；QY_ROOT_CLEAN_STRICT=1 才按 rc 阻断。
+set -uo pipefail
+
+ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+CHECK="$ROOT/utils/check_root_clean.sh"
+[ -f "$CHECK" ] || exit 0
+
+out=$(bash "$CHECK" --check 2>&1)
+rc=$?
+[ "$rc" -eq 0 ] && exit 0
+
+if [ "${QY_ROOT_CLEAN_STRICT:-0}" = "1" ]; then
+  printf '%s\n' "$out" >&2
+  exit "$rc"
+fi
+
+{
+  printf 'WARNING: 仓库根目录有污染条目（warn-only，不阻断提交；QY_ROOT_CLEAN_STRICT=1 可升级为阻断）\n'
+  printf '%s\n' "$out"
+} >&2
+exit 0

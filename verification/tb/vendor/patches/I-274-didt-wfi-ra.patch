@@ -1,0 +1,13 @@
+--- a/tests/cases/DIDT/didt_wfi_novec/didt1core_wfi_novec.s
++++ b/tests/cases/DIDT/didt_wfi_novec/didt1core_wfi_novec.s
+@@ -26,8 +26,8 @@
+ 	sw                      x8, 0x0( x9)
+ 	.rept                   20
+ 	.endr
+-	csrr                    x1, sip
+-	bnez                    x1, TEST_FAIL
++	csrr                    x8, sip
++	bnez                    x8, TEST_FAIL
+ 	sret
+ .global INTS5_END
+ INTS5_END:

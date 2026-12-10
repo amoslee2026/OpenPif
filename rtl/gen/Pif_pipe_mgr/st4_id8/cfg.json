@@ -1,0 +1,23 @@
+{
+  "ip": "Pif_pipe_mgr",
+  "module": "Pif_pipe_mgr_4_8",
+  "params": {
+    "STAGES": 4,
+    "ID_WIDTH": 8
+  },
+  "widths": {
+    "clk": 1,
+    "rst_n": 1,
+    "init_n": 1,
+    "launch": 1,
+    "launch_id": 8,
+    "accept_n": 1,
+    "pipe_en_bus": 4,
+    "arrive": 1,
+    "arrive_id": 8,
+    "pipe_full": 1,
+    "pipe_ovf": 1,
+    "push_out_n": 1,
+    "pipe_census": 3
+  }
+}
