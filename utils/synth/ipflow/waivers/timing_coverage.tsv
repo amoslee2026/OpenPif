@@ -1,0 +1,4 @@
+# ipflow timing coverage waivers(pattern 命中即豁免;approved_by 为空 ⇒ 未批准)
+# 字段(与 utils/synth/timing_gated_tickets.tsv 同风格,tab 分隔):
+#   id  category  pattern  reason  owner  approved_by  date
+# pattern 为裸端点名或 fnmatch glob(* 通配)。无 approved waiver 的 uncovered ⇒

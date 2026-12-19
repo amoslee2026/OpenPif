@@ -1,0 +1,33 @@
+--- a/lib/sbi/sbi_ecall.c
++++ b/lib/sbi/sbi_ecall.c
+@@ -104,7 +104,19 @@
+ 	struct sbi_trap_info trap = {0};
+ 	unsigned long out_val = 0;
+ 	bool is_0_1_spec = 0;
++	static unsigned long ecall_trace_n = 0;
+ 
++	/* I-BOOT-KERNEL 探针：内核早期 SBI 调用取证（前 32 次） */
++	bool trace_this = (ecall_trace_n < 32);
++	unsigned long trace_id = ecall_trace_n;
++	if (trace_this) {
++		sbi_printf("[ecall] #%lu ext=0x%lx func=0x%lx a0=0x%lx a1=0x%lx "
++			   "a2=0x%lx mepc=0x%lx\n",
++			   trace_id, extension_id, func_id, regs->a0,
++			   regs->a1, regs->a2, regs->mepc);
++		ecall_trace_n++;
++	}
++
+ 	ext = sbi_ecall_find_extension(extension_id);
+ 	if (ext && ext->handle) {
+ 		ret = ext->handle(extension_id, func_id,
+@@ -116,6 +128,10 @@
+ 		ret = SBI_ENOTSUPP;
+ 	}
+ 
++	if (trace_this)
++		sbi_printf("[ecall] #%lu <- ret=%d out=0x%lx\n",
++			   trace_id, ret, out_val);
++
+ 	if (ret == SBI_ETRAP) {
+ 		trap.epc = regs->mepc;
+ 		sbi_trap_redirect(regs, &trap);

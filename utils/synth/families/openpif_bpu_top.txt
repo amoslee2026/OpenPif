@@ -1,0 +1,5 @@
+# 家族清单：<name> <path-regex>
+suq	u_suq
+ubtb	u_ubtb
+ras	u_ras
+tage	u_tage

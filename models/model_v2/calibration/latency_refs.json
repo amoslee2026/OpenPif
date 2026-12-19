@@ -1,0 +1,93 @@
+{
+  "note": "Latency provenance for the Go model. A value is rtl_measured ONLY when an RTL simulation probe produced it; design constants and spec tables are labelled spec, and anything without evidence is not_measured with rtl_value null. This file is a record and never feeds timing.",
+  "rtl_context": {
+    "tree": "v2 RTL main (branch feat/rtl-latency for the latency probe)",
+    "rtl_commit": "7f3eeadc (model tree) + feat/rtl-latency probe verification/tb/core/lat/**",
+    "evidence_available": "per-latency probe on branch feat/rtl-latency (verification/tb/core/lat/**): load->use 5 (5x254, 6x1), L1I stage_count 2 / event delta 1, L1D event delta 2 / stage_count 3, L2 refill 10 (3/3), redirect->first grant 5 (dispatch 4, miss target 41), ALU 1, MUL 4; FP not measured. load->use=5 and redirect=5 CONFLICT with spec backend.md:44 (10/4) and :286 (load->ALU 4), so they are not adopted pending an endpoint-convention fix.",
+    "cycles_hp10": 2982021,
+    "cycles_i1": 342195
+  },
+  "items": [
+    {
+      "name": "L1I hit latency",
+      "model_key": "l1i_hit",
+      "model_value": 2,
+      "rtl_value": 2,
+      "unit": "cycles",
+      "status": "rtl_measured",
+      "source": "verification/tb/core/lat probe (branch feat/rtl-latency): stage_count 2 (F1->F2), event delta 1. The model's 2 follows the stage_count convention; the event-delta reading is 1, so the two differ by one endpoint and the model keeps the stage-count reading."
+    },
+    {
+      "name": "L1D hit latency",
+      "model_key": "l1d_hit",
+      "model_value": 2,
+      "rtl_value": 2,
+      "unit": "cycles",
+      "status": "rtl_measured",
+      "source": "verification/tb/core/lat probe: event delta 2 (stage_count 3 = E1/E2/M1). The model's 2 follows the event-delta convention (tag -> data return)."
+    },
+    {
+      "name": "load to use",
+      "model_key": "load_use",
+      "model_value": 4,
+      "rtl_value": null,
+      "unit": "issue-to-issue cycles",
+      "status": "not_measured",
+      "source": "spec backend.md:44 pins load-to-use at 4 (and :286 load->ALU at 4); the RTL probe on feat/rtl-latency reports 5 (5x254, 6x1). The conflict is most likely an endpoint convention (issue cycle counted? source = data return or writeback?), so the measured value is not adopted and the model keeps 4."
+    },
+    {
+      "name": "L2 refill latency",
+      "model_key": "l2_latency",
+      "model_value": 10,
+      "rtl_value": 10,
+      "unit": "cycles",
+      "status": "rtl_measured",
+      "source": "verification/tb/core/lat probe: 10 cycles, 3/3 samples; matches the model's L2Latency=10 and the params-pkg constants."
+    },
+    {
+      "name": "F4 fetch stage",
+      "model_key": "fetch_extra_lat",
+      "model_value": 1,
+      "rtl_value": null,
+      "unit": "stages",
+      "status": "spec",
+      "source": "backend.md §6 pipeline table (F1..F4); the model charges cfg.FetchExtraLat per fetched group. Not measured by the probe."
+    },
+    {
+      "name": "branch redirect to first grant",
+      "model_key": "redirect_refill",
+      "model_value": 9,
+      "rtl_value": null,
+      "unit": "cycles",
+      "status": "not_measured",
+      "source": "spec backend.md:44/§6 pins the mispredict penalty at 10 (target's first instruction enters I1 at redirect+9); the RTL probe reports 5 (dispatch 4, miss target 41). Same endpoint-convention conflict as load-to-use, so the model keeps its own measured 9 and this row stays not_measured."
+    },
+    {
+      "name": "ALU latency",
+      "model_key": "alu_latency",
+      "model_value": 1,
+      "rtl_value": 1,
+      "unit": "issue-to-issue cycles",
+      "status": "rtl_measured",
+      "source": "verification/tb/core/lat probe: 1 cycle; matches backend.md §5.1 and the model."
+    },
+    {
+      "name": "MUL latency",
+      "model_key": "mul_latency",
+      "model_value": 4,
+      "rtl_value": 4,
+      "unit": "issue-to-issue cycles",
+      "status": "rtl_measured",
+      "source": "verification/tb/core/lat probe: 4 cycles; matches backend.md §5.1 and the model."
+    },
+    {
+      "name": "FP latency",
+      "model_key": "fp_latency",
+      "model_value": 3,
+      "rtl_value": null,
+      "unit": "issue-to-issue cycles",
+      "status": "not_measured",
+      "source": "spec backend.md §5.1 (FADD/FMUL class 3, FMA 4); the model charges FpLatency=4 for every FP op. The RTL probe did not measure FP."
+    }
+  ]
+}

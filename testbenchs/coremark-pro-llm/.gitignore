@@ -1,0 +1,7 @@
+# variant build trees (build.sh <variant> -> build-<variant>/)
+build-*/
+# committed artifacts are the per-workload perf ELFs + the merged suite ELF
+!coremark-pro.elf
+!sha-perf.elf
+!lin-perf.elf
+!par-perf.elf

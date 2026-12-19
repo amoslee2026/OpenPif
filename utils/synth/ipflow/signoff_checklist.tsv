@@ -1,0 +1,26 @@
+# signoff_checklist.tsv — ipflow 签核 checklist(每行一个检查;tab 分隔)
+# 列: id  category  check_cmd  pass_criteria  owner  auto|manual  approved_by
+# approved_by 仅 manual 行使用(空 ⇒ MANUAL-UNAPPROVED,计 auto_fail)。
+# check_cmd 在 $OUT 下经 bash -c 求值;宏: ${OUT} ${STAGE} ${BLOCKS} ${FIRST_WD}。
+# 每条 auto 行必须在 checks/ 下有同名可执行文件(无 orphan;orphan ⇒ FAIL)。
+# 运行器: lib/checklist.sh(ip_synth 每 stage 末自动执行);单独跑:
+#   bash utils/synth/ipflow/lib/checklist.sh run <tsv> <out-dir> <stage> <if-dir>
+id	category	check_cmd	pass_criteria	owner	auto|manual	approved_by
+SDC-01	sdc-integrity	auto	sdc integrity: sdc_check.json 存在且 no_clock/unconstrained 为 0	SDC完整性(Signoff)	auto	
+SDC-02	sdc-suite	sdc-suite: summary 记录的 sdc sha 与 stage 档一致	SHA一致	SynthFlow	auto	
+SDC-03	sdc-override	sdc-override: --sdc 覆盖仅在记录在案时放行	有记录或无覆盖	SynthFlow	auto	
+COV-01	timing-coverage	coverage verdict PASS	无未豁免 uncovered	Signoff	auto	
+COV-02	timing-coverage	coverage waivers 均有 approved_by	Waiver 批准	Signoff	auto	
+EXC-01	constraints	SDC 引用对象均存在于设计(exception refs)	无 dangling	Signoff	auto	
+EXC-02	constraints	check_timing 无 no_clock/data_check_no_clock	无未约束时钟	Signoff	auto	
+RTL-01	constraint-sync	sdc-impact: RTL 变更已复核或 auto 覆盖	复核在案	SynthFlow	auto	
+RTL-02	constraint-sdcrefs	sdc-impact: SDC 引用端口均在设计中	无悬空引用	Signoff	auto	
+BUD-01	budget	summary 预算使用率 <= 100%	未超支	SynthFlow	auto	
+BUD-02	budget	降级次数已记录且每块有判据	有记录	SynthFlow	auto	
+TIM-01	timing	WNS >= 0	无 setup 违例	Signoff	auto	
+TIM-02	timing	TNS <= 0 或已豁免	无 TNS	Signoff	auto	
+DRC-01	drc	check_design 无 Error	无 DRC error	Signoff	auto	
+DRC-02	drc	unconstrained endpoints 已豁免或为 0	已处理	Signoff	auto	
+AREA-01	area	面积已出且与基线偏差 < 10%	有基线	Signoff	auto	
+MAN-01	constraints	IO delay 人工抽查(AXI 五通道/复位)	人工判读	Signoff	manual	
+MAN-02	constraint-sync	RTL-SDC 变更单已签字	人工判读	Signoff	manual	

@@ -1,0 +1,28 @@
+# ACT-on-RTL 逐例豁免名单（SC-1-04 functional 口径用；`utils/act_criterion.py --waivers`）
+#
+# 语义：只有**本文件列出的 case** 可以从 functional 口径里扣掉；同名错误出现在名单外的 case
+# 一律算 fail。整类按 signature 豁免已废弃（那等于让断言永久失效）。
+#
+# 每行：case <TAB> class <TAB> evidence
+#   class  ∈ perfmon-A1e | perfmon-A2f | tb-fe-chk
+#   evidence = 证据指针（文件:行 / 目录），必须能点开复核；无证据的条目不得加入
+#
+# 名单来源：logs/act/rtl/frozen2_b9fbacafd（246/210/36，git_head b9fbacafd、指纹 70454c3c）里
+# 两个 perfmon 断言的 14 例。A/B 依据：PmpWire2 在 pre-merge 树上同样红 ⇒ 断言缺陷、非 RTL 功能错
+# （plan/goal.tsv SC-1-04 备注；plan/ongoing/act_rerun_20261126.md §2/§3）。
+# TODO(断言本体)：perfmon A1e/A2f 的判定条件需修正（A1e：ROB empty 但 iq_empty=0；A2f：BPU ind-misp
+#   计数与 broadcast 侧不一致），修好后删掉对应行，本文件不是断言的替代品。
+PMP_S_cfg_XWR-00	perfmon-A1e	plan/goal.tsv:6
+PMP_S_cfg_XWR_unlocked-00	perfmon-A1e	plan/goal.tsv:6
+PMP_Sm_cfg_A_tor_zero-00	perfmon-A2f	plan/goal.tsv:6
+PMP_Sm_cfg_XWR_all-01-00	perfmon-A1e	plan/goal.tsv:6
+PMP_Sm_cfg_XWR_all-02-00	perfmon-A1e	plan/goal.tsv:6
+PMP_Sm_cfg_XWR_all-03-00	perfmon-A1e	plan/goal.tsv:6
+PMP_Sm_cfg_XWR_all-04-00	perfmon-A1e	plan/goal.tsv:6
+PMP_Sm_napot_legal_lxwr-01-00	perfmon-A1e	plan/goal.tsv:6
+PMP_Sm_napot_legal_lxwr-02-00	perfmon-A1e	plan/goal.tsv:6
+PMP_Sv_sv39_pmp_on_pte_Smode-00	perfmon-A2f	plan/goal.tsv:6
+PMP_U_cfg_XWR-00	perfmon-A1e	plan/goal.tsv:6
+PMP_U_cfg_XWR_unlocked-00	perfmon-A1e	plan/goal.tsv:6
+PMP_Zaamo_cfg_wr-00	perfmon-A1e	plan/goal.tsv:6
+PMP_Zalrsc_cfg_wr-00	perfmon-A1e	plan/goal.tsv:6

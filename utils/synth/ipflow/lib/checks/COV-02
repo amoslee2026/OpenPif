@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# COV-02 — coverage waivers 均有 approved_by(空 ⇒ 未批准)
+set -u
+[ -n "${OUT:-}" ] || OUT=.
+[ -n "${IPFLOW_WAIVERS:-}" ] || IPFLOW_WAIVERS=utils/synth/ipflow/waivers/timing_coverage.tsv
+[ -s "$IPFLOW_WAIVERS" ] || { echo "PASS: 无 waivers 文件(无需豁免)"; exit 0; }
+python3 - "$IPFLOW_WAIVERS" <<PY
+import sys
+bad = []
+for line in open(sys.argv[1], encoding="utf-8", errors="replace"):
+    line = line.strip()
+    if not line or line.startswith("#") or "\t" not in line:
+        continue
+    f = line.split("\t")
+    if len(f) >= 5 and not (f[5] if len(f) > 5 else "").strip():
+        bad.append(f[0])
+if bad:
+    print("FAIL: 无 approved_by 的 waiver: %s" % ", ".join(bad))
+    sys.exit(1)
+print("PASS: 全部 waiver 有 approved_by")
+PY

@@ -1,0 +1,68 @@
+--- firmware/fw_base.S	2026-12-07 09:25:39.096063291 +0800
++++ $TMPDIR/OpenPif/opensbi-vanilla/firmware/fw_base.S	2026-12-07 16:04:36.821204731 +0800
+@@ -418,62 +418,23 @@
+ 	blt	t1, t2, _fdt_reloc_again
+ _fdt_reloc_done:
+ 
+-	/*
+-	 * F1 (2026-12-07): enable cluster coherence on the boot HART in the same
+-	 * window in which the boot status is published. Doing it this late keeps
+-	 * the early boot (relocation / FDT copy) on the SMPEN=0 path, while the
+-	 * final _boot_status store becomes a broadcast store so the waiting HARTs
+-	 * observe it. MSMPR = 0x7f3, bit0 = SMPEN (R3S1 p157).
+-	 */
+-	li	t2, 1
+-	csrw	0x7f3, t2
+-
+ 	/* mark boot hart done */
+ 	li	t0, BOOT_STATUS_BOOT_HART_DONE
+ 	lla	t1, _boot_status
+ 	REG_S	t0, 0(t1)
+ 	fence	rw, rw
+-	/*
+-	 * F1: the store above may still sit dirty in this L1D and therefore not
+-	 * have produced a write-back beat, which is what drives the cluster
+-	 * store broadcast (CMO broadcasts only snoop the peer L1D, not its L2).
+-	 * Sweep 128 KiB of cacheable firmware lines to evict the dirty
+-	 * _boot_status line: its write-back triggers the broadcast that
+-	 * invalidates the peer's L2/L1D copies. `st_stall_q` keeps this L1D
+-	 * frozen until the broadcast completes, so the sweep cannot outrun it.
+-	 * Keep SMPEN=1 until the sweep is done.
+-	 */
+-	lla	t3, _fw_start
+-	lla	t4, _fw_rw_start
+-1:	ld	t5, 0(t3)
+-	addi	t3, t3, 64
+-	bltu	t3, t4, 1b
+-	fence	rw, rw
+-	csrw	0x7f3, zero		/* F1: leave the coherent window */
+ 	j	_start_warm
+ 
+ 	/* waiting for boot hart to be done (_boot_status == 2) */
+ _wait_for_boot_hart:
+-	/*
+-	 * F1 (2026-12-07): this HART must participate in coherence before it
+-	 * polls, otherwise the boot HART's broadcast store cannot invalidate the
+-	 * stale _boot_status line in this L1D. CMO is gated by SMPEN, so the
+-	 * explicit invalidate below only has an effect once SMPEN=1 here.
+-	 */
+-	li	t2, 1
+-	csrw	0x7f3, t2
+ 	li	t0, BOOT_STATUS_BOOT_HART_DONE
+-	lla	t3, _boot_status
+-1:
+-	.insn	i 0x0f, 0, x0, t3, 0	/* cbo.inval 0(t3): drop our stale line */
+-	REG_L	t1, 0(t3)
++	lla	t1, _boot_status
++	REG_L	t1, 0(t1)
+ 	/* Reduce the bus traffic so that boot hart may proceed faster */
+ 	nop
+ 	nop
+ 	nop
+-	bne	t0, t1, 1b
+-	/* F1: boot status observed; leave the coherent window immediately */
+-	csrw	0x7f3, zero
++	bne	t0, t1, _wait_for_boot_hart
+ 
+ _start_warm:
+ 	/* Reset all registers for non-boot HARTs */

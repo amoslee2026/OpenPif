@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# SDC-02 — SDC 套件:summary 记录的 sdc.selected 非空(自动档或覆盖,均可追溯)
+set -u
+[ -n "${OUT:-}" ] || OUT=.
+f="$OUT/summary.json"
+[ -s "$f" ] || { echo "FAIL: no summary.json"; exit 1; }
+python3 - "$f" <<PY
+import json, sys
+s = json.load(open(sys.argv[1]))
+sd = s.get("sdc") or {}
+sel = sd.get("selected") or ""
+sha = sd.get("sha16") or ""
+if not sel:
+    print("FAIL: summary 无 sdc.selected(自动档缺失且无覆盖记录)")
+    sys.exit(1)
+print("PASS: selected=%s sha=%s" % (sel, (sha or "none")[:16]))
+PY

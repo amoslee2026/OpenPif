@@ -1,0 +1,6 @@
+# 官方 TB 的 RTL $error / 断言 allowlist（2026-11-25 起生效）
+# 列：file<TAB>line<TAB>msg_regex<TAB>class<TAB>reason<TAB>since<TAB>when
+#   class: artifact | known-defect | tb-model
+#   when : always | t0_only（仅 time=0 ps 的命中算这类）
+# 规则：allowlist 之外的任何命中 = 官方该例 FAIL；修好一条就删一条。
+rtl/exec/openpif_exec_top.sv	671	exec_top: int PRF write port N targets preg N \(x0\)	artifact	复位前(time=0 ps) X 态假警；真实周期命中不在此条覆盖内（按真契约违反处理）	2026-11-25	t0_only

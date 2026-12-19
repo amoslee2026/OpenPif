@@ -1,0 +1,58 @@
+/* linker_hp_low.lcf — 厂商地址图（低地址）版本，逐行对齐 vendor_tb/tests/lib/linker.lcf
+ *
+ * 为什么需要这份脚本
+ *   厂商 TB 的内存图是**从 PA 0 起的平坦 RAM**：`tests/lib/linker.lcf` 把 .text 放在
+ *   0x0000_0000、.data 放在 0x0004_0000、栈顶 0xee000；`logical/tb/tb.v:119-160` 把
+ *   inst.pat / data.pat 分别装到 mem[0] 与 mem[0x40000]。厂商核的复位向量也是 0x0。
+ *
+ *   本仓的 `linker_hp.lcf` 把整幅镜像 +0x8000_0000 平移（A-128，为了配合 OPENPIF
+ *   复位向量 0x8000_0000）。这对**依赖自身地址绝对值的用例**不成立：`MMU` 例只写
+ *   一级页表 `root[0]`（`MMU_PTW_1G 0x0,0x0,0xef,0x0`，VPN2=0 的 1G 叶），随后在 S 态
+ *   继续执行——只有镜像落在该 1 GiB 恒等映射内（即厂商的低地址）时，用例自身的页表
+ *   才覆盖自己的 PC。平移后 PC 的 VPN2=2，用例没有写 root[2]，也不存在任何"厂商镜像
+ *   预置"的 root[2]（ELF 段里没有、用例运行期也不写）⇒ 只能页错误。
+ *
+ *   因此对这类「按厂商地址图编写」的用例，镜像必须回到厂商的链接地址：本脚本即厂商
+ *   `tests/lib/linker.lcf` 的等价重写（段顺序/长度/符号名一致），配合
+ *   · TB 的低区 DRAM（`+hex_base=0`，见 verification/tb/vendor/vendor_axi_ram.sv 的地址图说明）、
+ *   · crt0 的低段 sysmap 配置（sysmap 段 4 = 低 1 MiB MEM，见 crt0_hp.s）、
+ *   · 复位地址 0（`+boot_pc=0` + TB 例化时 `BOOT_PC_DFLT=0`）
+ *   还原厂商的地址语义。**不改用例源码、不放宽任何权限位、不预置任何 PTE。**
+ *
+ * 与厂商脚本的唯一差异：MEM2 长度收敛到 4 MiB（厂商写 0xfffbffff 只是为了"不检查
+ * 上界"；本核的仿真 RAM 是 16 MiB，收敛后链接期就能发现越界）。
+ */
+MEMORY
+{
+MEM1(RWX)  : ORIGIN = 0x00000000,  LENGTH = 0x00040000
+MEM2(RWX)  : ORIGIN = 0x00040000,  LENGTH = 0x00400000
+}
+__kernel_stack = 0xee000 ;
+
+ENTRY(__start)
+
+SECTIONS {
+    .text :
+    {
+        crt0.o (.text)
+        *(.text*)
+    } >MEM1
+
+    .rodata :  {   *( .rodata* )
+                   *(.srodata)
+                   *(.srodata.*)
+                   *(.srodata.cst4*)
+		   *(.srodata.cst8*)
+		  } >MEM1
+
+    .data :
+    {
+        *(.data*)
+        *(.sdata*)
+    } >MEM2
+    .bss :
+    {
+        *(.bss) *.(COMMON) *(.sbss)
+    } >MEM2
+    end = .;
+}

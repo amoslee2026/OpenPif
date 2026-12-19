@@ -1,0 +1,7 @@
+arch=-march=rv64imac_zicsr -mabi=lp64 -mcmodel=medany
+opt=-O3 -static -funroll-all-loops -finline-limit=500 -fno-schedule-insns
+gcc_version=14.1.1
+head_pad=12
+text_pad=244
+asm10_state=0
+asm10_matrix=asm10

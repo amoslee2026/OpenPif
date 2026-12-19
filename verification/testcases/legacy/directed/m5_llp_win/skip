@@ -1,0 +1,1 @@
+F-23：LLP 分流窗口只能在 LLP_EN=1 的 cluster 顶层（N_HART=2）观测；utils/regress.sh 的 harness 固定例化单核 openpif_core、没有 LLP pad（llp_pad_*），在本 harness 里跑只会得到「窗口内访问无处可去」的假 FAIL。执行入口 = verification/testcases/directed/m5_llp_win/run_m5_llp_win.sh（内含 verification/tb/unit/run_cluster_llp.sh：功能档 + 数据变异红 + 窗口守卫红 + signature MATCH）。
