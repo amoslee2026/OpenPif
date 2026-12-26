@@ -1,0 +1,30 @@
+[unit] tb_openpif_l1d (beh): building (10 rtl files)
+[T1] miss + refill + hit
+[T2] write merge
+[T3] replacement + writeback
+[T4] non-blocking multi-miss
+[T5] merge same line
+[T6/T7] ECC single/double bit
+[T8] snoop
+[T9] LR/SC monitor
+[T10] NC bypass
+[T10b] NC write placement
+[T13] write-no-allocate store miss
+[T11] PMA on PTW
+[T12] cacheop invalidate
+  [cp] t=5680000 cp_st=1 cnt=0 sn=0 wr=0
+  [cp] t=5690000 cp_st=2 cnt=0 sn=0 wr=0
+  [cp] t=5700000 cp_st=1 cnt=1 sn=0 wr=0
+  [cp] t=5710000 cp_st=2 cnt=1 sn=0 wr=5
+  [cp] t=5720000 cp_st=3 cnt=2 sn=0 wr=0
+[T14] WBUF same-line snapshot order (L2-U-07)
+  [T14] wb_vld=00000111 x_v1_entry=2 entries_below=2 wb_pa=00000000000000000000000000000000000000000000000000000000200000000021000000002080
+  [T14] after second clean: wb_vld=00000111 x_snapshots=2 v1=2 v2=0
+FAIL @7010000: T14: newer snapshot must not sit at a lower entry than the older one
+  [T14] landed line content: 00000000000000000000000000200003 00000000000000000000000000200002 00000000000000000000000000200001 00000000000000001111111111111111
+FAIL @7250000: T14: final memory keeps the newest store (stale snapshot must not overwrite)
+RESULT FAIL: tb_openpif_l1d (2 errors)
+[7250000] %Fatal: tb_openpif_l1d.sv:1052: Assertion failed in tb_openpif_l1d: tb_openpif_l1d failed
+%Error: <repo>/tb/unit/tb_openpif_l1d.sv:1052: Verilog $stop
+Aborting...
+[unit] tb_openpif_l1d (beh): FAIL

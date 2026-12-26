@@ -1,0 +1,280 @@
+# =============================================================================
+# bu_top.tcl.in — bottom-up 顶层（glue-only）early 脚本模板
+#
+# 由 utils/synth/synth_flow.sh 占位符替换后作为 dc_synth.sh --early-tcl 提交。
+# dc_synth 在**库设置之后、文件表 analyze 之前** source 本文件（见 dc.tcl 的
+# INFO-EARLY 注入点），因此本脚本自己接管全流程并 exit。
+#
+# 为什么用 early（而不是 --extra-tcl）：
+#   顶层若先 analyze/elaborate 整核 RTL，会把每个块重新建成 GTECH 设计；随后 read_ddc
+#   的块网表要么被同名 RTL 设计遮住（UIO-92），要么因参数 mangle 名不同而绑不上
+#   （LINK-17）。early 点先 read_ddc 再 analyze **glue-only 文件表**，WORK 里从一开始
+#   就只有已映射的块设计。
+#
+# 流程：read_ddc(块) → analyze(glue filelist) → elaborate(top) → link
+#       → 块实例对齐/冻结（set_dont_touch + set_boundary_optimization false）
+#       → compile_ultra(只编 glue) → write ddc/v/sdc + 报告
+#
+# 口径（必须随 dc_qor 一起报告）：
+#   - 块内逻辑不跨块优化（dont_touch / boundary opt off）；块级网表按其自身 IO 预算综合，
+#     顶层边界路径需另用 SDC+PT 复核 ⇒ 本文件 wns 仅供回归对比，不是签核值；
+#   - 多 Vt 口径由 dc_synth 的 DC_USE_VT 决定（硬约束：signoff 路径 VT=1）。
+# =============================================================================
+set top @TOP@
+set period @PERIOD@
+set unc @UNC@
+set unc_hold @UNC_HOLD@
+set io_budget @IO@
+set io_min @IO_MIN@
+set effort @EFFORT@
+set area_opt @AREA_OPT@
+set phase @PHASE@
+set sdc_file "@SDC_FILE@"
+# P0-3 SDC provenance contract（由 renderer 在生成期填入）：canonical 仓库相对路径 + 完整 sha256。
+# BU_SDC 日志行与 report/sdc_provenance.txt 供 publish_qor 与 run.log 交叉校验。
+set sdc_rel "@SDC_REL@"
+set sdc_sha "@SDC_SHA@"
+set bus_ratio @BUS_RATIO@
+set glue_fl "../../src/@FILELIST@"
+set defines [list @DEFINES@]
+set blk_list [list @BLOCK_DDC@]
+
+proc bu_leaf {fullname} {
+  set n [string map {/ .} $fullname]
+  return [lindex [split $n .] end]
+}
+
+puts "BU_START top=$top period=$period effort=$effort area_opt=$area_opt blocks=[llength $blk_list]"
+
+# ---- 1) 先读块 ddc：WORK 里只有已映射块设计 ---------------------------------
+set blk_designs [list]
+foreach pair $blk_list {
+  lassign $pair bt ddcf instname
+  if {![file exists $ddcf]} { puts "ERROR-BU: missing block ddc $ddcf"; exit 31 }
+  if {[catch {read_ddc $ddcf} e]} { puts "ERROR-BU: read_ddc $ddcf failed: $e"; exit 32 }
+  set dn [get_object_name [current_design]]
+  # 同参 wrapper 编译的 ddc：顶层设计是 wrapper，真正的块设计是参数化 mangled 子设计。
+  # 若 current_design 名字不以块 top 开头，则在 WORK 里找 <bt>_* 的 mangled 设计；
+  # 参数覆盖与默认值相同时 DC 可能保留 plain 名（<bt>），同样要选中而不是误绑 wrapper。
+  if {![string match "${bt}*" $dn]} {
+    set mc [get_designs -quiet "${bt}_*"]
+    if {[sizeof_collection $mc] > 0} {
+      set dn [get_object_name [index_collection $mc 0]]
+      puts "BU_DDC_CHILD bt=$bt wrapper=$dn"
+    } elseif {[sizeof_collection [get_designs -quiet $bt]] > 0} {
+      set dn $bt
+      puts "BU_DDC_CHILD bt=$bt wrapper=$dn (plain child in wrapper ddc)"
+    } else {
+      puts "ERROR-BU: wrapper ddc $ddcf top=$dn has no design matching ${bt}*"
+      exit 32
+    }
+  }
+  lappend blk_designs [list $bt $dn $instname]
+  puts "BU_DDC bt=$bt design=$dn file=$ddcf"
+}
+
+# ---- 2) glue-only 文件表（块目录已在生成期排除） ------------------------------
+if {![file exists $glue_fl]} { puts "ERROR-BU: glue filelist missing: $glue_fl"; exit 33 }
+set files [list]
+set fh [open $glue_fl r]
+while {[gets $fh line] >= 0} {
+  set line [string trim $line]
+  if {$line ne "" && [string index $line 0] ne "#"} { lappend files $line }
+}
+close $fh
+puts "BU_GLUE_FILES [llength $files]"
+foreach f $files {
+  if {[llength $defines] > 0} {
+    analyze -format sverilog -define $defines "../../src/$f"
+  } else {
+    analyze -format sverilog "../../src/$f"
+  }
+}
+
+# ---- 3) elaborate + link ------------------------------------------------------
+if {[catch {elaborate $top} e]} { puts "ERROR-BU: elaborate failed: $e"; exit 34 }
+current_design $top
+if {[catch {link} e]} { puts "ERROR-BU: link failed: $e"; exit 35 }
+current_design $top
+set_verification_top
+
+# ---- 4) 块实例对齐：以**实例末级名**为主键（块表已给 inst），ref 只作一致性断言 ----
+# @spec-why 旧判据用 ref 前缀匹配（`$r eq $bt || [string match "${bt}_*" $r]`）收集候选：
+#   openpif_core_top 的直接子实例同时有 `openpif_lsu u_lsu` 与 `openpif_lsu_vec_intf
+#   u_lsu_vec_intf`（rtl/core/openpif_core_top.sv:3252 / 3432）⇒ lsu 块的 cands=2 ⇒
+#   "multiple top refs" 硬失败（exit 36），--stage all/top 在 9 块全量时不可能成功。
+#   同一个坑在 glue_only.tcl.in 已按"实例名唯一判据"绕过（2026-12-07 实测）。
+# 现在：按 inst 定位实例（兼容 generate 作用域），ref 必须与块 top 前缀一致（否则块表写错）；
+# 一份块 ddc 对多个实例（同 top 多参数）仍报错。
+# （bu_leaf 已在上面的 BU_START 之前定义。）
+
+# 按末级层次名找实例；多个同末级名时优先层次最浅，再按字典序（与 glue_only 同法）。
+proc bu_find_inst {inst} {
+  set out [list]
+  foreach_in_collection c [get_cells -hier -quiet "*${inst}"] {
+    set n [get_object_name $c]
+    if {[bu_leaf $n] eq $inst} { lappend out $n }
+  }
+  if {[llength $out] == 0} { return "" }
+  if {[llength $out] == 1} { return [lindex $out 0] }
+  set out [lsort [lsort -command {apply {{a b} {
+    set da [regexp -all {[./]} $a]; set db [regexp -all {[./]} $b]
+    if {$da != $db} { return [expr {$da - $db}] }
+    return [string compare $a $b]
+  }}} $out]]
+  puts "WARNING-BU: inst \"$inst\" multiple matches: [join $out {, }] => [lindex $out 0]"
+  return [lindex $out 0]
+}
+
+set blk_inst_cells [list]
+set blk_hold_designs [list]
+set fail [list]
+foreach bd $blk_designs {
+  lassign $bd bt dn instname
+  set hit [bu_find_inst $instname]
+  if {$hit eq ""} {
+    puts "ERROR-BU: cannot locate instance '$instname' for block $bt（块表 inst 与 RTL 层次不一致）"
+    lappend fail $bt; continue
+  }
+  set ref [get_attribute [get_cells $hit] ref_name]
+  # 一致性断言：实例的 ref 必须以块 top 开头（普通名或参数 mangle 名）。
+  if {![string match "${bt}*" $ref]} {
+    puts "ERROR-BU: instance '$instname' ref=$ref 与块 top=$bt 不匹配（块表/顶层 RTL 不一致）"
+    lappend fail $bt; continue
+  }
+  if {$ref ne $dn} {
+    # 把 ddc 设计改到顶层实例引用的名字上；先删同名 GTECH 壳
+    catch {remove_design [get_designs -quiet $ref]} _e1
+    current_design $top
+    if {[catch {rename_design $dn $ref} e2]} {
+      puts "ERROR-BU: rename_design $dn -> $ref failed: $e2"; lappend fail $bt; continue
+    }
+    current_design $top
+    if {[catch {link} e3]} { puts "ERROR-BU: re-link after rename $bt failed: $e3"; lappend fail $bt; continue }
+    current_design $top
+    puts "BU_BIND bt=$bt design=$dn => $ref (renamed, inst=$hit)"
+  } else {
+    puts "BU_BIND bt=$bt design=$ref (plain, inst=$hit)"
+  }
+  lappend blk_inst_cells $hit
+  lappend blk_hold_designs $ref
+  # 绑定质量：块实例子树里 mapped 的 leaf 数；ddc 块应等于全部 leaf。
+  # 注意：DC 的 hier 通配对 generate 作用域要带 full_name 过滤才稳（实测 "$hit/*" 可能 0）。
+  set _sub [get_cells -hier -quiet -filter "full_name =~ ${hit}/*"]
+  set _map [get_cells -hier -quiet -filter "full_name =~ ${hit}/* && is_mapped==true"]
+  set _cell [get_cells -quiet $hit]
+  puts "BU_INST bt=$bt inst=$hit ref=$ref cell=[sizeof_collection $_cell] cells=[sizeof_collection $_sub] mapped=[sizeof_collection $_map]"
+  if {[sizeof_collection $_sub] > 0 && [sizeof_collection $_map] == 0} {
+    puts "ERROR-BU: block $bt bound to an UNMAPPED design ($ref)"; lappend fail $bt
+  }
+}
+if {$phase eq "probe"} {
+  puts "BU_PROBE_DONE blocks_bound=[llength $blk_hold_designs] fail=[llength $fail]"
+  exit
+}
+
+puts "BU_FAIL_BIND $fail"
+if {[llength $fail] > 0 && (![info exists env(DC_BU_ALLOW_PARTIAL)] || $env(DC_BU_ALLOW_PARTIAL) ne "1")} {
+  puts "ERROR-BU: block binding incomplete, refusing to emit a mixed netlist (DC_BU_ALLOW_PARTIAL=1 to override)"
+  exit 36
+}
+
+# ---- 5) 冻结块 + 关边界优化 --------------------------------------------------
+# set_dont_touch 的 design 参数用集合对象（[get_designs]）而不是名字串：名字串在
+# 部分版本不解析成 design 对象（P2-6），打印 sizeof 作为"冻结真的生效"的正证据。
+set nhold 0
+foreach d $blk_hold_designs {
+  set _ds [get_designs -quiet $d]
+  if {[sizeof_collection $_ds] > 0} {
+    set_dont_touch $_ds true
+    puts "BU_FREEZE_DESIGN $d size=[sizeof_collection $_ds]"
+    incr nhold
+  } else {
+    puts "WARNING-BU: design $d not found for set_dont_touch"
+  }
+}
+foreach inst $blk_inst_cells {
+  if {[sizeof_collection [get_cells -quiet $inst]] == 0} { continue }
+  set_dont_touch [get_cells $inst] true
+  set_boundary_optimization [get_cells $inst] false
+}
+# parent-glue 同参 wrapper（openpif_sf_wrap_<node> 的 u_blk）保留层级边界：
+# ddc 里的子设计 <parent_top>_<params> 要被 top glue 原样取用，不能跨 wrapper 边界改写接口。
+foreach_in_collection _wc [get_cells -hier -quiet "*u_blk"] {
+  if {[bu_leaf [get_object_name $_wc]] eq "u_blk"} {
+    set_boundary_optimization $_wc false
+    puts "BU_WRAP_BOUNDARY [get_object_name $_wc] boundary_opt=false"
+  }
+}
+puts "BU_FREEZE designs=$nhold insts=[llength $blk_inst_cells]"
+
+# ---- 6) 约束：统一 source 权威 SDC（禁止在 bu_top 内复制时钟/IO/false-path 口径）----
+# 顶层 glue 用 designs/sdc/openpif_core_signoff_0p4.sdc；父块 glue 用
+# utils/synth/sdc/openpif_block_0p4.sdc（自包含 clock 建立）；两者是唯一事实源。
+set sdc_period $period
+set sdc_bus_ratio $bus_ratio
+# IO 预算与块级 dc.tcl 同源（默认 30/40 ps）：early-tcl 执行早于 dc.tcl 的
+# `set in_delay`，不显式给会让 SDC 静默回退默认值、与 leaf 的 dc.tcl 口径漂移。
+if {![info exists in_delay]}      { set in_delay      @IN_DELAY@ }
+if {![info exists out_delay]}     { set out_delay     @OUT_DELAY@ }
+if {![info exists sdc_in_delay]}  { set sdc_in_delay  @IN_DELAY@ }
+if {![info exists sdc_out_delay]} { set sdc_out_delay @OUT_DELAY@ }
+if {$sdc_file eq ""} { puts "ERROR-BU: SDC_FILE empty"; exit 37 }
+if {$sdc_rel eq "" || $sdc_sha eq ""} {
+  puts "ERROR-BU: SDC provenance missing (rel='$sdc_rel' sha='$sdc_sha')"; exit 37
+}
+if {![file exists $sdc_file]} { puts "ERROR-BU: SDC missing $sdc_file"; exit 37 }
+puts "BU_SDC: source $sdc_file rel=$sdc_rel sha256=$sdc_sha period=$sdc_period ns bus_ratio=$sdc_bus_ratio"
+if {[catch {source $sdc_file} e]} {
+  puts "ERROR-BU: source SDC failed: $e"; exit 37
+}
+catch {
+  file mkdir report
+  set _sdcf [open report/sdc_provenance.txt w]
+  puts $_sdcf "sdc_file=$sdc_file"
+  puts $_sdcf "sdc_rel=$sdc_rel"
+  puts $_sdcf "sdc_sha256=$sdc_sha"
+  puts $_sdcf "period_ns=$sdc_period"
+  puts $_sdcf "bus_ratio=$sdc_bus_ratio"
+  close $_sdcf
+}
+
+# ---- 7) 只编 glue ------------------------------------------------------------
+if {$area_opt eq "1"} {
+  set_max_area 0
+  puts "BU_AREA: set_max_area 0 (area-min subject to timing)"
+}
+puts "BU_COMPILE_START [clock format [clock seconds]]"
+if {$effort eq "fast" || $effort eq "medium"} {
+  compile -map_effort medium -area_effort low
+} else {
+  compile_ultra -no_autoungroup
+  if {$area_opt eq "1"} {
+    source ../../src/utils/synth/dc_area_safe.tcl
+    area_opt_safe $top
+  }
+}
+puts "BU_COMPILE_DONE [clock format [clock seconds]]"
+
+# ---- 8) 产物 / 报告 ----------------------------------------------------------
+write -format ddc     -hierarchy -output netlist/${top}.ddc
+write -format verilog -hierarchy -output netlist/${top}.syn.v
+write_sdc netlist/${top}.sdc
+catch {report_area -hierarchy -nosplit > report/area_hier.rpt}
+catch {report_area -nosplit           > report/area.rpt}
+catch {report_qor -nosplit            > report/qor.rpt}
+catch {report_timing -max_paths 50 -nworst 5 -nosplit > report/timing.rpt}
+catch {report_constraint -all_violators -nosplit > report/violators.rpt}
+catch {check_design                   > report/check_design.rpt}
+# GTECH 残留检查：is_mapped==false 的 leaf cell 必须为 0（否则块没绑上/没映射）
+set _unm [get_cells -hier -quiet -filter "is_mapped==false && is_hierarchical==false"]
+set _area 0.0
+catch { set _area [get_attribute [current_design] area] }
+set _cells [sizeof_collection [get_cells -hier -filter is_mapped==true]]
+puts [format "BU_SUMMARY top=%s cells_mapped=%d unmapped_leaf=%d area_um2=%.2f" \
+      $top $_cells [sizeof_collection $_unm] $_area]
+if {[sizeof_collection $_unm] > 0} {
+  puts "WARNING-BU: unmapped leaf cells present (blocks not bound or glue not mapped)"
+}
+puts "BU_DONE"
+exit

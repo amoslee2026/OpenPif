@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# RTL-02 — sdc-impact:SDC 引用端口均存在于设计中(无悬空引用)
+set -u
+[ -n "${OUT:-}" ] || OUT=.
+f="$OUT/sdc-impact.json"
+[ -s "$f" ] || { echo "PASS: 无 sdc-impact(不阻断)"; exit 0; }
+python3 - "$f" <<PY
+import json, sys
+d = json.load(open(sys.argv[1]))
+dang = d.get("sdc_dangling") or []
+if dang:
+    print("FAIL: %d dangling SDC refs: %s" % (len(dang), ", ".join(
+        (x.get("ref") or "?") for x in dang[:5])))
+    sys.exit(1)
+print("PASS: 无悬空 SDC 引用")
+PY

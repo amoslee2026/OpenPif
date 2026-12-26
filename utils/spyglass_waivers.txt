@@ -1,0 +1,4 @@
+# SpyGlass 严格族豁免台账（格式：rule<TAB>路径子串<TAB>理由）
+# 规则族：InferLatch / SYNTH_* / W164* / W415* / W528* / W18* / STARC05-*
+# 每条必须有理由；无理由的一律阻断。
+SYNTH_89		全部为 always_comb 内 `automatic` 局部变量声明初始化（2026-12-02 逐行核实 130/136，其余为同一语句的续行）。综合语义等同块内阻塞赋值，不影响硬件；SpyGlass 把 procedural 声明初始化一律报 SYNTH_89。样例：rtl/bpu/openpif_ubtb.sv:244 `automatic logic [1:0] b = i_wr_pc[l][5:4];`

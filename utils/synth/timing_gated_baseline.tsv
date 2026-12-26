@@ -1,0 +1,13 @@
+bpu/openpif_bpu_pkg.sv	160	param	BPU_CFG_ERR_PICK_ONLY_ONE	NOCOVER		
+bpu/openpif_bpu_pkg.sv	164	param	BPU_CFG_PERF	NOCOVER		
+rename/openpif_dispatch.sv	93	decl	sq_fifo_head_i	NOCOVER		
+rename/openpif_dispatch.sv	408	assign	sq_idx_o	yes	verification/tb/unit/rename/tb_openpif_dispatch_sqidx.sv	
+rename/openpif_rename_top.sv	62	decl	sq_rel_vld_i	NOCOVER		
+rename/openpif_rename_top.sv	63	decl	sq_rel_idx_i	NOCOVER		
+rename/openpif_rename_top.sv	649	decl	sq_fifo_head	NOCOVER		
+rename/openpif_rename_top.sv	650	decl	sq_fifo_cnt	NOCOVER		
+rename/openpif_rename_top.sv	656	comb	sq_pop_n	NOCOVER		always_comb
+rename/openpif_rename_top.sv	661	assign	sq_rebuild	NOCOVER		
+rename/openpif_rename_top.sv	662	assign	sq_rsv_next	NOCOVER		
+rename/openpif_rename_top.sv	663	assign	sq_rebuild_free	NOCOVER		
+rename/openpif_rename_top.sv	665	inst	openpif_sq_fifo	yes	verification/tb/unit/rename/run.sh	u_sq_fifo

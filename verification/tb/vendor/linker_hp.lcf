@@ -1,0 +1,47 @@
+/* linker_hp.lcf — OPENPIF 移植版链接脚本（厂商 tests/lib/linker.lcf 的等价重定位）
+ *
+ * 唯一差异：镜像基址从 0x0 平移到 OPENPIF 的仿真 DRAM 0x8000_0000（8 MiB，
+ * sysmap 段 5），其余段长度/顺序/符号名与厂商脚本保持一致：
+ *   厂商: text 0x0000_0000..0x0004_0000, data 0x0004_0000.., stack 0xee000
+ *   本版: text 0x8000_0000..0x8040_0000, data 0x8040_0000..0x807f_0000,
+ *         __kernel_stack = 0x807f_0000
+ *
+ * 为什么必须重定位：OPENPIF 的 `boot_pc_i` 为 0 时会回落到 RESET_VEC
+ * (0x8000_0000)，无法从 0x0 取指；且 sysmap 段 4 只把 0x0..0x10000 当
+ * BOOTROM(NC)，镜像文本会超出该窗口。整幅镜像平移后所有 PC 相对访问自洽，
+ * 用例内的绝对地址（MMIO 常量、取指/打印窗口）保持不变。
+ */
+MEMORY
+{
+MEM1(RWX)  : ORIGIN = 0x80000000,  LENGTH = 0x00400000
+MEM2(RWX)  : ORIGIN = 0x80400000,  LENGTH = 0x003f0000
+}
+__kernel_stack = 0x807f0000 ;
+
+ENTRY(__start)
+
+SECTIONS {
+    .text :
+    {
+        crt0.o (.text)
+        *(.text*)
+    } >MEM1
+
+    .rodata :  {   *( .rodata* )
+                   *(.srodata)
+                   *(.srodata.*)
+                   *(.srodata.cst4*)
+		   *(.srodata.cst8*)
+		  } >MEM1
+
+    .data :
+    {
+        *(.data*)
+        *(.sdata*)
+    } >MEM2
+    .bss :
+    {
+        *(.bss) *.(COMMON) *(.sbss)
+    } >MEM2
+    end = .;
+}

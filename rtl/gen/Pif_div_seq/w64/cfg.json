@@ -1,0 +1,25 @@
+{
+  "ip": "Pif_div_seq",
+  "module": "Pif_div_seq_64_64_33_0_1_1_0",
+  "params": {
+    "A_WIDTH": 64,
+    "B_WIDTH": 64,
+    "CYCLES_PER_OP": 33,
+    "RST_MODE": 0,
+    "IN_REG": 1,
+    "OUT_REG": 1,
+    "NORMALIZED_B": 0
+  },
+  "widths": {
+    "clk": 1,
+    "rst_n": 1,
+    "enable": 1,
+    "start": 1,
+    "a": 64,
+    "b": 64,
+    "quotient": 64,
+    "remainder": 64,
+    "divide_by_zero": 1,
+    "ready": 1
+  }
+}

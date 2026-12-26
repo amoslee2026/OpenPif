@@ -1,0 +1,11 @@
+# ACT4 configuration for OPENPIF.
+#
+# The compiler is the xPack RV64 bare-metal GCC (>= 15, required by ACT4); the
+# reference model is the official sail-riscv 0.16 release binary.
+name: openpif
+compiler_exe: riscv64-unknown-elf-gcc
+objdump_exe: riscv64-unknown-elf-objdump
+ref_model_exe: sail_riscv_sim
+udb_config: openpif.yaml
+linker_script: link.ld
+dut_include_dir: .

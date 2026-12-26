@@ -1,0 +1,305 @@
+--- a/tests/lib/core_mmu.s
++++ b/tests/lib/core_mmu.s
+@@ -285,7 +285,7 @@
+   addi  x12, x10, 1
+   add   x12, x12, x9
+   slli  x14, x12, 10
+-  li    x13, 0xc1         #cfig level-2 page properties
++  li    x13, 0x1         #cfig level-2 page properties
+   or    x13, x13, x14     #PTE{base addr, properties} in x13: base addr is PTE.ppn, properties is PTE[9:0]
+   sd    x13, 0(x15)
+   
+@@ -310,7 +310,7 @@
+   srli  x10, x10, 9
+   add   x18, x11, x10
+   slli  x19, x18, 10 
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x19, x19, x13
+   sd    x19, 0(x17)
+   
+@@ -356,7 +356,7 @@
+   addi  x12, x10, 1
+   add   x12, x12, x9    # level2 ppn 
+   slli  x14, x12, 10
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x13, x13, x14
+   sd    x13, 0(x15)
+   
+@@ -382,7 +382,7 @@
+   srli  x10, x10, 18
+   add   x18, x11, x10    #level 3 ppn
+   slli  x19, x18, 10 
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x19, x19, x13
+   sd    x19, 0(x17)
+ 
+@@ -410,7 +410,7 @@
+   srli  x12, x12, 9
+   add   x12, x12, x11  #level 4 ppn
+   slli  x16, x12,10
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x13, x16,x13
+   sd    x13, 0(x17)
+   
+@@ -495,7 +495,7 @@
+   addi  x12, x10, 1
+   add   x12, x12, x9
+   slli  x14, x12, 10
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x13, x13, x14
+   sd    x13, 0(x15)
+   
+@@ -543,7 +543,7 @@
+   addi  x12, x10, 1
+   add   x12, x12, x9
+   slli  x14, x12, 10
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x13, x13, x14
+   sd    x13, 0(x15)
+   
+@@ -569,7 +569,7 @@
+   srli  x10, x10, 18
+   add   x18, x11, x10
+   slli  x19, x18, 10 
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x19, x19, x13
+   sd    x19, 0(x17)
+   
+@@ -686,7 +686,7 @@
+   addi  x12, x10, 1
+   add   x12, x12, x9
+   slli  x14, x12, 10
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x13, x13, x14
+   sd    x13, 0(x15)
+   
+@@ -1726,7 +1726,7 @@
+   addi  x12, x10, 1
+   add   x12, x12, x9
+   slli  x14, x12, 10
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x13, x13, x14
+   ####sd    x13, 0(x15)
+   
+@@ -1751,7 +1751,7 @@
+   srli  x10, x10, 9
+   add   x18, x11, x10
+   slli  x19, x18, 10 
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x19, x19, x13
+   ####sd    x19, 0(x17)
+   
+@@ -1792,7 +1792,7 @@
+   addi  x12, x10, 1
+   add   x12, x12, x9    # level2 ppn 
+   slli  x14, x12, 10
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x13, x13, x14
+   ####sd    x13, 0(x15)
+   
+@@ -1818,7 +1818,7 @@
+   srli  x10, x10, 18
+   add   x18, x11, x10    #level 3 ppn
+   slli  x19, x18, 10 
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x19, x19, x13
+   ####sd    x19, 0(x17)
+   
+@@ -1847,7 +1847,7 @@
+   srli  x12, x12, 9
+   add   x12, x12, x11  #level 4 ppn
+   slli  x16, x12,10
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x13, x16,x13
+   ####sd    x13, 0(x17)
+   
+@@ -1929,7 +1929,7 @@
+   addi  x12, x10, 1
+   add   x12, x12, x9
+   slli  x14, x12, 10
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x13, x13, x14
+   ####sd    x13, 0(x15)
+   # x13 = {satp.ppn+vpn2+1, 2'b0, 8'hc1}
+@@ -1974,7 +1974,7 @@
+   addi  x12, x10, 1
+   add   x12, x12, x9
+   slli  x14, x12, 10
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x13, x13, x14
+   ####sd    x13, 0(x15)
+   
+@@ -2001,7 +2001,7 @@
+   srli  x10, x10, 18
+   add   x18, x11, x10
+   slli  x19, x18, 10 
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x19, x19, x13
+   ####sd    x19, 0(x17)
+   
+@@ -2104,7 +2104,7 @@
+   addi  x12, x10, 1
+   add   x12, x12, x9
+   slli  x14, x12, 10
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x13, x13, x14
+   ####sd    x13, 0(x15)
+   
+@@ -2229,7 +2229,7 @@
+   addi  x12, x10, 1
+   add   x12, x12, x9
+   slli  x14, x12, 10
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x13, x13, x14
+   sd    x13, 0(x15)
+   
+@@ -2254,7 +2254,7 @@
+   srli  x10, x10, 9
+   add   x18, x11, x10
+   slli  x19, x18, 10 
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x19, x19, x13
+   sd    x19, 0(x17)
+   
+@@ -2309,7 +2309,7 @@
+   addi  x12, x10, 1
+   add   x12, x12, x9    # level2 ppn 
+   slli  x14, x12, 10
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x13, x13, x14
+   sd    x13, 0(x15)
+   
+@@ -2335,7 +2335,7 @@
+   srli  x10, x10, 18
+   add   x18, x11, x10    #level 3 ppn
+   slli  x19, x18, 10 
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x19, x19, x13
+   sd    x19, 0(x17)
+   
+@@ -2364,7 +2364,7 @@
+   srli  x12, x12, 9
+   add   x12, x12, x11  #level 4 ppn
+   slli  x16, x12,10
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x13, x16,x13
+   sd    x13, 0(x17)
+   
+@@ -2457,7 +2457,7 @@
+   addi  x12, x10, 1
+   add   x12, x12, x9
+   slli  x14, x12, 10
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x13, x13, x14
+   sd    x13, 0(x15)
+   
+@@ -2482,7 +2482,7 @@
+   srli  x10, x10, 9
+   add   x18, x11, x10
+   slli  x19, x18, 10 
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x19, x19, x13
+   sd    x19, 0(x17)
+   
+@@ -2538,7 +2538,7 @@
+   addi  x12, x10, 1
+   add   x12, x12, x9    # level2 ppn 
+   slli  x14, x12, 10
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x13, x13, x14
+   sd    x13, 0(x15)
+   
+@@ -2564,7 +2564,7 @@
+   srli  x10, x10, 18
+   add   x18, x11, x10    #level 3 ppn
+   slli  x19, x18, 10 
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x19, x19, x13
+   sd    x19, 0(x17)
+   
+@@ -2593,7 +2593,7 @@
+   srli  x12, x12, 9
+   add   x12, x12, x11  #level 4 ppn
+   slli  x16, x12,10
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x13, x16,x13
+   sd    x13, 0(x17)
+   
+--- a/tests/cases/smoke/bus_smoke/ct_bus_smoke.s
++++ b/tests/cases/smoke/bus_smoke/ct_bus_smoke.s
+@@ -131,7 +131,7 @@
+   addi  x12, x10, 1
+   add   x12, x12, x9
+   slli  x14, x12, 10
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x13, x13, x14
+   sd    x13, 0(x15)
+ 
+@@ -154,7 +154,7 @@
+   srli  x10, x10, 9
+   add   x18, x11, x10
+   slli  x19, x18, 10
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x19, x19, x13
+   sd    x19, 0(x17)
+ 
+--- a/tests/cases/MMU/ct_mmu_basic.s
++++ b/tests/cases/MMU/ct_mmu_basic.s
+@@ -94,7 +94,7 @@
+   addi  x12, x10, 1
+   add   x12, x12, x9
+   slli  x14, x12, 10
+-  li    x13, 0xc1
++  li    x13, 0x1
+   or    x13, x13, x14
+   sd    x13, 0(x15)
+   
+--- a/tests/cases/exception/ct_expt_smoke.s
++++ b/tests/cases/exception/ct_expt_smoke.s
+@@ -78,7 +78,7 @@
+   addi  x12, x10, 1
+   add   x12, x12, x9      
+   slli  x14, x12, 10      
+-  li    x13, 0xc1         #cfig level-2 page properties
++  li    x13, 0x1         #cfig level-2 page properties
+   or    x13, x13, x14     #PTE{base addr, properties} in x13: base addr is PTE.ppn, properties is PTE[9:0]
+   sd    x13, 0(x15)
+   
+@@ -101,7 +101,7 @@
+   srli  x10, x10, 9
+   add   x18, x11, x10     #x18 = level2-page pte.ppn = satp.ppn + {vpn2 + 1,vpn1 + 1} + 1
+   slli  x19, x18, 10 
+-  li    x13, 0xc1         #cfig level-3 page properties
++  li    x13, 0x1         #cfig level-3 page properties
+   or    x19, x19, x13     #PTE{base addr, properties} in x19: base addr is PTE.ppn, properties is PTE[9:0]
+   sd    x19, 0(x17)
+   

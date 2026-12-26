@@ -1,0 +1,7 @@
+variant=final
+gcc=15.2.0
+arch=-march=rv64gc_zba_zbb_zbc_zbs_zicsr_zifencei -mabi=lp64d -mcmodel=medany
+opt=-O3 -std=gnu99 -funroll-all-loops -finline-limit=500
+opt_lin=-O2 -std=gnu99
+defs=-DHOST_EXAMPLE_CODE=1 -DEE_SIZEOF_PTR=8 -DEE_PTR_ALIGN=8 -DEE_SIZEOF_LONG=8  -DEE_SIZEOF_INT=4 -DUSE_SINGLE_CONTEXT=1 -DHAVE_SYS_STAT_H=0 -DSTUB_STAT=1  -DNO_ALIGNED_ALLOC=1 -DHAVE_DIRENT_H=0 -DGCC_INLINE_MACRO=1  -DNO_RESTRICT_QUALIFIER=1 -DNDEBUG  -DHAVE_FILEIO=0 -DFAKE_FILEIO=1 -DHAVE_VSSCANF=0 -DHAVE_VFSCANF=0
+iters=1 (perf tags -i1 -v0)

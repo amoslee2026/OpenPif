@@ -1,0 +1,7 @@
+workload	mode	status	cycles	retired	ipc	tohost	ticks	iters	ips	errs	rc	dir
+cjpeg-rose7-preset	perf	abort	2895231	0	0	0	0	0	0.0	0	openpif_rename_top.sv:2039: Assertion failed in tb_openpif_core.u_dut.	cjpeg-rose7-preset-perf
+linear_alg-mid-100x100-sp	perf	fail	260000001	11708905	0.045	0	0	0	0.0	0	max_cycles	linear_alg-mid-100x100-sp-perf
+parser-125k	perf	abort	67271463	0	0	0	0	0	0.0	0	openpif_lsu_wb.svh:288: Assertion failed in tb_openpif_core.u_dut.u_co	parser-125k-perf
+radix2-big-64k	perf	abort	2913244	0	0	0	0	0	0.0	0	openpif_lsu_wb.svh:288: Assertion failed in tb_openpif_core.u_dut.u_co	radix2-big-64k-perf
+sha-test	perf	abort	2996253	0	0	0	0	0	0.0	0	openpif_lsu_wb.svh:288: Assertion failed in tb_openpif_core.u_dut.u_co	sha-test-perf
+sha-test	diag-noe1chk2	pass	32058526	51524260	1.6072	1	22085127	1	113.19835290057419	1	tohost	sha-test-diag-noe1chk2

@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# SDC-03 — SDC 覆盖:--sdc 覆盖仅在记录在案(sdc_override.json)时放行
+set -u
+[ -n "${OUT:-}" ] || OUT=.
+ov="$OUT/sdc_override.json"
+sg="$OUT/sdc_check.json"
+if [ -s "$ov" ]; then
+  python3 - "$ov" <<PY
+import json, sys
+d = json.load(open(sys.argv[1]))
+sel = d.get("selected") or ""
+src = d.get("source") or ""
+if src == "cli" and not sel:
+    print("FAIL: --sdc 覆盖但 selected 为空")
+    sys.exit(1)
+print("PASS: override=%s source=%s" % (sel, src))
+PY
+  exit $?
+fi
+# 无 override:要求自动档存在(sdc_check.json 记录了所选 SDC)
+[ -s "$sg" ] || { echo "FAIL: 无 override 且无 sdc_check.json(自动档缺失?)"; exit 1; }
+python3 - "$sg" <<PY
+import json, sys
+d = json.load(open(sys.argv[1]))
+print("PASS: auto 档在案 (%s)" % (d.get("sdc") or "?"))
+PY

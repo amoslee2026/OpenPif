@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# AREA-01 — area:面积已出(summary 全块 area_um2 > 0)
+set -u
+[ -n "${OUT:-}" ] || OUT=.
+f="$OUT/summary.json"
+[ -s "$f" ] || { echo "FAIL: no summary.json"; exit 1; }
+python3 - "$f" <<PY
+import json, sys
+s = json.load(open(sys.argv[1]))
+rows = s.get("rows") or []
+bad = [r for r in rows if (r.get("area_um2") is None or r["area_um2"] <= 0)]
+if bad:
+    print("FAIL: %d/%d 块面积缺失/为 0" % (len(bad), len(rows)))
+    sys.exit(1)
+print("PASS: %d 块面积已出" % len(rows))
+PY

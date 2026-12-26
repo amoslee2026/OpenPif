@@ -1,0 +1,261 @@
+file	line	type	class	reason	evidence
+rtl/core/openpif_core_top.sv	5701	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (trc_ret_fd != 0) begin
+rtl/core/openpif_core_top.sv	5702	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	for (int l = 0; l < CORE_WIDTH; l++) begin
+rtl/core/openpif_core_top.sv	6111	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$error("[wake/write] int PRF write w%0d preg=%0h has no wake/ready update this cycle",
+rtl/core/openpif_core_top.sv	6123	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$error("[wake/write] wb_arb same-preg dedup fired (%b): PRF port order decides data but wake/ROB use the lower lane",
+rtl/core/openpif_flush_ctrl.sv	471	line	sim-only	仿真专用语句（$display/$error/assert/initial）	$error("flush_ctrl: W1 source dropped (1-entry pending full)");
+rtl/core/openpif_perfmon.sv	249	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (!rst_n) begin
+rtl/core/openpif_perfmon.sv	302	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (c_misp_other)      misp_other_q      <= misp_other_q      + 64'd1;
+rtl/core/openpif_perfmon.sv	316	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if ((fe_stall_i > 4'd8)) fe_stall_hist_q[7] <= fe_stall_hist_q[7] + 64'd1;
+rtl/core/openpif_perfmon.sv	347	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (!rst_n) ;
+rtl/core/openpif_perfmon.sv	349	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$display("[perfmon] cycles=%0d retired=%0d ipc_x1000=%0d issue=%0d robempty=%0d robempty_bdry=%0d ne=%0d struct=%0d redir_cyc=%0d redirect=%0d e1_redirect=%0d i
+rtl/csr/openpif_ecc_report.sv	210	line	sim-only	仿真专用语句（$display/$error/assert/initial）	$display("[eccdbg] WR addr=%h data=%h prv=%0d hit=%b wr_en=%b",
+rtl/exec/mdu/openpif_mdu_top.sv	140	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (mul_wb.valid && div_wb.valid)
+rtl/exec/mdu/openpif_mdu_top.sv	141	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$error("openpif_mdu_top: w4 writeback collision (P4 exclusivity violated)");
+rtl/exec/mdu/openpif_mdu_top.sv	145	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (issue_valid_i && $isunknown(issue_op_i))
+rtl/exec/mdu/openpif_mdu_top.sv	146	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$error("openpif_mdu_top: undefined mdu_op issued");
+rtl/exec/mdu/openpif_mul.sv	455	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$error("openpif_mul: undefined mdu_op %0d", e2_op_q);
+rtl/exec/openpif_alu.sv	344	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (!$isunknown(op_i)) begin
+rtl/exec/openpif_alu.sv	356	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	default: $error("openpif_alu: undefined alu_op %0d", op_i);
+rtl/exec/openpif_exec_top.sv	486	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (rst_n_i && br_valid_i[1])
+rtl/exec/openpif_exec_top.sv	487	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$error("openpif_exec_top: br_valid_i[1] must be 0 (single branch port)");
+rtl/exec/openpif_exec_top.sv	952	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	unique case (g)
+rtl/exec/openpif_exec_top.sv	952	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	unique case (g)
+rtl/exec/openpif_exec_top.sv	953	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	0, 1, 2: return (alu_valid_i[g] === 1'b1) && (alu_kill[g] === 1'b0);
+rtl/exec/openpif_exec_top.sv	954	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	3:       return (sys_valid_i === 1'b1) ? (sys_rd_valid_o === 1'b1)
+rtl/exec/openpif_exec_top.sv	956	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	4:       return (mdu_wb_valid_i === 1'b1) && (mdu_wb_i.valid === 1'b1);
+rtl/exec/openpif_exec_top.sv	957	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	default: return (lsu_wb_valid_i === 1'b1) && (lsu_wb_i.valid === 1'b1);
+rtl/exec/openpif_exec_top.sv	968	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (!rst_n_i) begin
+rtl/exec/openpif_exec_top.sv	973	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (prf0x_any) prf0x_cnt <= prf0x_cnt + 1;
+rtl/exec/openpif_exec_top.sv	976	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (port_has_uop(g)) prf0x_valid_cnt <= prf0x_valid_cnt + 1;
+rtl/exec/openpif_exec_top.sv	977	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (!prf0x_printed) begin
+rtl/exec/openpif_exec_top.sv	978	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	prf0x_printed <= 1'b1;
+rtl/exec/openpif_exec_top.sv	979	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$display("[PRF0X] first X on int write port %0d at t=%0t: en=%b addr=%b has_uop=%0b",
+rtl/exec/openpif_exec_top.sv	1048	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	automatic logic [63:0] e2_sel_dat =
+rtl/exec/openpif_exec_top.sv	1109	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (mdu_wb_valid_i && mdu_wb_i.valid &&
+rtl/exec/openpif_exec_top.sv	1112	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$error("exec_top: w4 (MUL/DIV) sideband dirty: is_fp=%0b fflags=%0d exc=%0b cause=%0d tval=%0h",
+rtl/exec/openpif_exec_top.sv	1115	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (lsu_wb_valid_i && lsu_wb_i.valid &&
+rtl/exec/openpif_exec_top.sv	1118	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$error("exec_top: w5 (LSU) sideband dirty: is_fp=%0b fflags=%0d exc=%0b cause=%0d tval=%0h",
+rtl/exec/openpif_prf.sv	125	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	prf_mask_cnt <= prf_mask_cnt + 1;
+rtl/exec/openpif_prf_shadow.sv	155	line	sim-only	仿真专用语句（$display/$error/assert/initial）	$error("[shadow_prf] cyc=%0d grp=%0d src=%0d read preg 0 (x0) = %0h, must be 0",
+rtl/exec/openpif_prf_shadow.sv	160	line	sim-only	仿真专用语句（$display/$error/assert/initial）	$error("[shadow_prf] cyc=%0d BYPASS-MISMATCH(E2): grp=%0d src=%0d preg=%0d read=%0h e2=%0h",
+rtl/exec/openpif_prf_shadow.sv	166	line	sim-only	仿真专用语句（$display/$error/assert/initial）	$error("[shadow_prf] cyc=%0d BYPASS-MISMATCH(W4/MUL): grp=%0d src=%0d preg=%0d read=%0h w4(new)=%0h tag=%0d",
+rtl/exec/openpif_prf_shadow.sv	170	line	sim-only	仿真专用语句（$display/$error/assert/initial）	$error("[shadow_prf] cyc=%0d BYPASS-MISMATCH: grp=%0d src=%0d preg=%0d read=%0h w5(new)=%0h",
+rtl/exec/openpif_prf_shadow.sv	184	line	sim-only	仿真专用语句（$display/$error/assert/initial）	$error("[shadow_prf] cyc=%0d STALE-READ: grp=%0d src=%0d preg=%0d read=%0h shadow=%0h (last writer tag=%0d)",
+rtl/exec/openpif_prf_shadow.sv	199	line	sim-only	仿真专用语句（$display/$error/assert/initial）	$error("[shadow_prf] cyc=%0d STALE-READ(fp): rd=%0d fp_preg=%0d read while fw%0d (tag=%0d) writes it",
+rtl/exec/openpif_prf_shadow.sv	204	line	sim-only	仿真专用语句（$display/$error/assert/initial）	$error("[shadow_prf] cyc=%0d STALE-READ(fp): rd=%0d fp_preg=%0d read=%0h shadow=%0h (last writer tag=%0d)",
+rtl/fpu/openpif_fpu_top.sv	220	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (FP_LAT_ADD      > 63) $error("FP_LAT_ADD=%0d exceeds op_lat[5:0] (I-241)", FP_LAT_ADD);
+rtl/fpu/openpif_fpu_top.sv	220	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (FP_LAT_ADD      > 63) $error("FP_LAT_ADD=%0d exceeds op_lat[5:0] (I-241)", FP_LAT_ADD);
+rtl/fpu/openpif_fpu_top.sv	221	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (FP_LAT_ADD_FAST > 63) $error("FP_LAT_ADD_FAST=%0d exceeds op_lat[5:0] (I-241)", FP_LAT_ADD_FAST);
+rtl/fpu/openpif_fpu_top.sv	221	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (FP_LAT_ADD_FAST > 63) $error("FP_LAT_ADD_FAST=%0d exceeds op_lat[5:0] (I-241)", FP_LAT_ADD_FAST);
+rtl/fpu/openpif_fpu_top.sv	222	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (FP_LAT_MUL_D    > 63) $error("FP_LAT_MUL_D=%0d exceeds op_lat[5:0] (I-241)", FP_LAT_MUL_D);
+rtl/fpu/openpif_fpu_top.sv	222	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (FP_LAT_MUL_D    > 63) $error("FP_LAT_MUL_D=%0d exceeds op_lat[5:0] (I-241)", FP_LAT_MUL_D);
+rtl/fpu/openpif_fpu_top.sv	223	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (FP_LAT_MUL_S    > 63) $error("FP_LAT_MUL_S=%0d exceeds op_lat[5:0] (I-241)", FP_LAT_MUL_S);
+rtl/fpu/openpif_fpu_top.sv	223	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (FP_LAT_MUL_S    > 63) $error("FP_LAT_MUL_S=%0d exceeds op_lat[5:0] (I-241)", FP_LAT_MUL_S);
+rtl/fpu/openpif_fpu_top.sv	224	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (FP_LAT_MUL_BF   > 63) $error("FP_LAT_MUL_BF=%0d exceeds op_lat[5:0] (I-241)", FP_LAT_MUL_BF);
+rtl/fpu/openpif_fpu_top.sv	224	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (FP_LAT_MUL_BF   > 63) $error("FP_LAT_MUL_BF=%0d exceeds op_lat[5:0] (I-241)", FP_LAT_MUL_BF);
+rtl/fpu/openpif_fpu_top.sv	225	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (FP_LAT_MUL_H    > 63) $error("FP_LAT_MUL_H=%0d exceeds op_lat[5:0] (I-241)", FP_LAT_MUL_H);
+rtl/fpu/openpif_fpu_top.sv	225	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (FP_LAT_MUL_H    > 63) $error("FP_LAT_MUL_H=%0d exceeds op_lat[5:0] (I-241)", FP_LAT_MUL_H);
+rtl/fpu/openpif_fpu_top.sv	226	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (FP_LAT_FMA      > 63) $error("FP_LAT_FMA=%0d exceeds op_lat[5:0] (I-241)", FP_LAT_FMA);
+rtl/fpu/openpif_fpu_top.sv	226	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (FP_LAT_FMA      > 63) $error("FP_LAT_FMA=%0d exceeds op_lat[5:0] (I-241)", FP_LAT_FMA);
+rtl/fpu/openpif_fpu_top.sv	227	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (FP_FDSU_D       > 63) $error("FP_FDSU_D=%0d exceeds op_lat[5:0] (I-241)", FP_FDSU_D);
+rtl/fpu/openpif_fpu_top.sv	227	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (FP_FDSU_D       > 63) $error("FP_FDSU_D=%0d exceeds op_lat[5:0] (I-241)", FP_FDSU_D);
+rtl/fpu/openpif_fpu_top.sv	228	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (FP_SQRT_LAT_H   > 63) $error("FP_SQRT_LAT_H=%0d exceeds op_lat[5:0] (I-241)", FP_SQRT_LAT_H);
+rtl/fpu/openpif_fpu_top.sv	228	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (FP_SQRT_LAT_H   > 63) $error("FP_SQRT_LAT_H=%0d exceeds op_lat[5:0] (I-241)", FP_SQRT_LAT_H);
+rtl/fpu/openpif_fpu_top.sv	229	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (FP_SQRT_LAT_BF  > 63) $error("FP_SQRT_LAT_BF=%0d exceeds op_lat[5:0] (I-241)", FP_SQRT_LAT_BF);
+rtl/fpu/openpif_fpu_top.sv	229	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (FP_SQRT_LAT_BF  > 63) $error("FP_SQRT_LAT_BF=%0d exceeds op_lat[5:0] (I-241)", FP_SQRT_LAT_BF);
+rtl/fpu/openpif_fpu_top.sv	230	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (FP_SQRT_LAT_S   > 63) $error("FP_SQRT_LAT_S=%0d exceeds op_lat[5:0] (I-241)", FP_SQRT_LAT_S);
+rtl/fpu/openpif_fpu_top.sv	230	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (FP_SQRT_LAT_S   > 63) $error("FP_SQRT_LAT_S=%0d exceeds op_lat[5:0] (I-241)", FP_SQRT_LAT_S);
+rtl/fpu/openpif_fpu_top.sv	231	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (FP_SQRT_LAT_D   > 63) $error("FP_SQRT_LAT_D=%0d exceeds op_lat[5:0] (I-241)", FP_SQRT_LAT_D);
+rtl/fpu/openpif_fpu_top.sv	231	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (FP_SQRT_LAT_D   > 63) $error("FP_SQRT_LAT_D=%0d exceeds op_lat[5:0] (I-241)", FP_SQRT_LAT_D);
+rtl/frontend/openpif_fe_emit.sv	128	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (FETCH_INST != NL) $error("openpif_fe_emit: FETCH_INST=%0d 与 NL=%0d 不符", FETCH_INST, NL);
+rtl/frontend/openpif_fe_emit.sv	128	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (FETCH_INST != NL) $error("openpif_fe_emit: FETCH_INST=%0d 与 NL=%0d 不符", FETCH_INST, NL);
+rtl/frontend/openpif_fe_emit.sv	196	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (p_stitch_c && (stitch_pc_q[5:0] != 6'd62) && $test$plusargs("stitchdbg"))
+rtl/frontend/openpif_fe_emit.sv	197	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$display("[stitch] odd consume: pc=%h lb=%h spc=%h oA0=%0d base=%0d t4_0=%b",
+rtl/frontend/openpif_fe_emit.sv	305	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$error("[fe_emit] straddle candidate offset %0d != 62（2 B 对齐不变量破坏）", o[i]);
+rtl/frontend/openpif_fe_emit.sv	344	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if ($test$plusargs("align_prefix_chk")) begin
+rtl/frontend/openpif_fe_emit.sv	345	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	for (int i = 0; i < NL-1; i++)
+rtl/frontend/openpif_fe_emit.sv	346	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (!p_valid[i] && p_valid[i+1])
+rtl/frontend/openpif_fe_emit.sv	347	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$error("[fe_emit] valid 前缀性质破坏：lane%0d 无效而 lane%0d 有效（end=%0d）",
+rtl/frontend/openpif_fetch_top.sv	1146	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$display("[QYFT %0d] wrv=%b wrr=%b flushall=%b dec_ready=%b decv=%h looparmed=%b invbusy=%b",
+rtl/l1d/openpif_l1d_cmo_line.sv	211	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (rst_n_i && (st_q == LN_INV) && (op_q == 2'b10) && dirty_q)
+rtl/l1d/openpif_l1d_cmo_line.sv	212	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$error("l1d_cmo_line: cipa invalidated before writeback completed");
+rtl/l1d/openpif_l1d_inval_all.sv	171	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (rst_n_i && clean_req_o && inval_en_o)
+rtl/l1d/openpif_l1d_inval_all.sv	172	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$error("l1d_inval_all: clean and invalidate phases overlap");
+rtl/l1d/openpif_l1d_inval_all.sv	178	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (!rst_n_i) begin
+rtl/l1d/openpif_l1d_inval_all.sv	186	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$error("l1d_inval_all: invalidate set sequence jumped %0d -> %0d",
+rtl/l2/openpif_l2.sv	2148	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$display("[l2-stall] t=%0t bank=%0d nr=%0d bst=%0d slot_v=%0b mrsp_f=%0b scan_p=%0b op=%0d addr=%h wr_haz=%0b midx=%0d mshr_v=%0b mshr_st=%0d c_from_miss=%0b rs
+rtl/lsu/openpif_lq.sv	740	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	blk_stuck_cnt <= 0;
+rtl/lsu/openpif_lsu_arb.svh	137	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (wb_dead_tag_i[issue_uop_i[l].rob_tag]) n_alloc_dead <= n_alloc_dead + 1;
+rtl/lsu/openpif_lsu_arb.svh	141	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (wb_dead_tag_i[issue_uop_i[l].rob_tag]) n_alloc_dead <= n_alloc_dead + 1;
+rtl/lsu/openpif_lsu_sim.svh	25	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	lsu_trc_fd = $fopen(lsu_trc_path, "w");
+rtl/lsu/openpif_lsu_sim.svh	28	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (lsu_trc_fd != 0) $fclose(lsu_trc_fd);
+rtl/lsu/openpif_lsu_sim.svh	33	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	for (int l = 0; l < LANES; l++) begin
+rtl/lsu/openpif_lsu_sim.svh	34	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (m1_vld[l] && op_m1[l].is_store && !op_m1[l].fault &&
+rtl/lsu/openpif_lsu_sim.svh	36	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$fwrite(lsu_trc_fd,
+rtl/lsu/openpif_lsu_sim.svh	41	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (m1_vld[l] && op_m1[l].is_load && !op_m1[l].fault && !op_m1[l].nc) begin
+rtl/lsu/openpif_lsu_sim.svh	42	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (m1_wb[l]) begin
+rtl/lsu/openpif_lsu_sim.svh	43	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$fwrite(lsu_trc_fd,
+rtl/lsu/openpif_lsu_sim.svh	47	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	end else if (m1_rset[l]) begin
+rtl/lsu/openpif_lsu_sim.svh	48	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$fwrite(lsu_trc_fd,
+rtl/lsu/openpif_lsu_sim.svh	55	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (st_req_fire) begin
+rtl/lsu/openpif_lsu_sim.svh	56	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$fwrite(lsu_trc_fd,
+rtl/lsu/openpif_lsu_sim.svh	60	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (nc_req_v && nc_req_r && nc_req_store) begin
+rtl/lsu/openpif_lsu_sim.svh	61	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$fwrite(lsu_trc_fd,
+rtl/lsu/openpif_lsu_sim.svh	67	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (ptw_l1d_hit) begin
+rtl/lsu/openpif_lsu_sim.svh	68	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$fwrite(lsu_trc_fd, "PH pa=%016x data=%016x err=%0b t=%0t\n",
+rtl/lsu/openpif_lsu_sim.svh	71	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (ptw_l1d_miss) begin
+rtl/lsu/openpif_lsu_sim.svh	72	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$fwrite(lsu_trc_fd, "PM pa=%016x t=%0t\n", ptw_pa_q, $time);
+rtl/lsu/openpif_lsu_sim.svh	74	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (ptw_nc_v && ptw_nc_r) begin
+rtl/lsu/openpif_lsu_sim.svh	75	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$fwrite(lsu_trc_fd, "PN pa=%016x id=2 t=%0t\n", ptw_pa_q, $time);
+rtl/lsu/openpif_lsu_sim.svh	94	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (bar_done) begin
+rtl/lsu/openpif_lsu_sim.svh	95	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$fwrite(lsu_trc_fd, "BD kind=%0b%0b%0b dirty=%0b t=%0t\n",
+rtl/lsu/openpif_lsu_sim.svh	98	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (l1d_clean_done) begin
+rtl/lsu/openpif_lsu_sim.svh	99	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$fwrite(lsu_trc_fd, "BC clean-all done dirty=%0b t=%0t\n",
+rtl/lsu/openpif_lsu_sim.svh	102	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (bar_pending_q) begin
+rtl/lsu/openpif_lsu_sim.svh	103	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (bar_trc_cnt < 8 || (bar_trc_cnt % 128) == 0) begin
+rtl/lsu/openpif_lsu_sim.svh	104	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$fwrite(lsu_trc_fd,
+rtl/lsu/openpif_lsu_sim.svh	109	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (sq_dr_v) begin
+rtl/lsu/openpif_lsu_sim.svh	110	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$fwrite(lsu_trc_fd, "  dr sq=%0d tag=%0d seq=%0d cmt=%0b ack=%0b t=%0t\n",
+rtl/lsu/openpif_lsu_sim.svh	115	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	bar_trc_cnt <= bar_trc_cnt + 1;
+rtl/lsu/openpif_lsu_sim.svh	117	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	bar_trc_cnt <= 0;
+rtl/lsu/openpif_lsu_sim.svh	122	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (u_l1d.wb_state_q != 2'd0 || u_l1d.cln_state_q != 3'd0 || u_l1d.ms_valid_q ||
+rtl/lsu/openpif_lsu_sim.svh	124	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if ((ld_trc_cnt % 64) == 0) begin
+rtl/lsu/openpif_lsu_sim.svh	125	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$fwrite(lsu_trc_fd,
+rtl/lsu/openpif_lsu_sim.svh	133	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	ld_trc_cnt <= ld_trc_cnt + 1;
+rtl/lsu/openpif_lsu_sim.svh	135	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	ld_trc_cnt <= 0;
+rtl/lsu/openpif_lsu_sim.svh	142	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (nc_gate) begin
+rtl/lsu/openpif_lsu_sim.svh	143	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (nc_trc_cnt < 8 || (nc_trc_cnt % 256) == 0) begin
+rtl/lsu/openpif_lsu_sim.svh	144	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$fwrite(lsu_trc_fd,
+rtl/lsu/openpif_lsu_sim.svh	150	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$fwrite(lsu_trc_fd,
+rtl/lsu/openpif_lsu_sim.svh	155	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$fwrite(lsu_trc_fd,
+rtl/lsu/openpif_lsu_sim.svh	160	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	nc_trc_cnt <= nc_trc_cnt + 1;
+rtl/lsu/openpif_lsu_sim.svh	162	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	nc_trc_cnt <= 0;
+rtl/lsu/openpif_lsu_sim.svh	191	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	bar_stuck_cnt <= 0;   // 只报一次，避免刷屏
+rtl/lsu/openpif_lsu_wb.svh	296	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$error("lsu: E1 fast broadcast data diverges from M1 (tag=%0d preg=%0d e1=%h m1=%h) - load-use fast path changed the value",
+rtl/mmu/openpif_dtlb.sv	481	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$error("openpif_dtlb: I-323 lane%0d accept while pending (I-303 假路径判假失效)",
+rtl/mmu/openpif_dtlb.sv	488	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$error("openpif_dtlb: A-230-io lane%0d resp not fill/fault while pending (假路径判假失效)",
+rtl/mmu/openpif_dtlb.sv	501	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$error("openpif_dtlb: lane%0d req changed while pending (va %h->%h acc %0d->%0d)",
+rtl/mmu/openpif_itlb.sv	395	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (!rst_n_i) begin
+rtl/mmu/openpif_itlb.sv	400	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$display("[QYITLB %0d] rqv=%b rdy=%b rspv=%b pend=%b hitok=%b trans=%b mode=%0d perm=%h fault=%h",
+rtl/vector/openpif_vec_mem_ext.sv	291	branch	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	if (rst_n) begin
+rtl/vector/openpif_vec_mem_ext.sv	304	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$error("vec_mem_ext: FOF 截断不得以异常收尾");
+rtl/vector/openpif_vec_mem_ext.sv	306	line	sim-only	SIM-only 区（ifndef SYNTHESIS / translate_off）	$error("vec_mem_ext: 字段号越界（f > nf）");
+rtl/vector/openpif_vec_fp.sv	0	toggle	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	add_pipe_busy
+rtl/vector/openpif_vec_fp.sv	179	branch	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	IF
+rtl/vector/openpif_vec_fp.sv	180	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	181	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	182	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	185	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	186	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	187	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	240	branch	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	IF
+rtl/vector/openpif_vec_fp.sv	240	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	241	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	244	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	256	branch	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	IF
+rtl/vector/openpif_vec_fp.sv	260	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	261	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	315	branch	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	IF
+rtl/vector/openpif_vec_fp.sv	319	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	320	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	321	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	324	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	325	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	326	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	327	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	328	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	329	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	330	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	331	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	332	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	333	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	334	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	335	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	336	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	337	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	338	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	339	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	340	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	341	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	342	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	343	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	344	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	345	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	346	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	347	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	348	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	349	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	350	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	351	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	352	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	355	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	356	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	357	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	358	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	359	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	360	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	361	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	362	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	364	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	365	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	366	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	367	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	368	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	370	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	371	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	372	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	373	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	374	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	375	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	376	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	377	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	384	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	385	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	386	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	387	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	388	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	389	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	390	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	392	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	393	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	395	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	396	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	398	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	401	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	402	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	403	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	404	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	405	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	408	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	409	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	412	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	413	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	414	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	415	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	417	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	418	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	419	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	420	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	422	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	424	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	425	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	426	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	427	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	428	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	430	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	431	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	433	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	434	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	435	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	437	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	441	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	442	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/vector/openpif_vec_fp.sv	443	line	unimplemented	OPFVV/OPFVF 整族在 decode 判非法（VEC_FP_READY=0，2026-12-09 定性：未实现即 cause 2）⇒ vec_fp 数据通路不可达；放开需先接完整 FPU 通路（舍入/异常/fflags）并翻转该门	
+rtl/mmu/openpif_ptw.sv	293	fsm	unimplemented	menvcfg.ADUE PTE A/D 写回未实现：core_top 的 PTW probe 口只读，ADUE=1 时 SIM 直接 $error+$stop（openpif_core_top.sv "A/D 硬件更新" 注释 / system.md §13）	st_q:ST_AD_REQ->ST_IDLE
+rtl/mmu/openpif_ptw.sv	333	fsm	unimplemented	menvcfg.ADUE PTE A/D 写回未实现：core_top 的 PTW probe 口只读，ADUE=1 时 SIM 直接 $error+$stop（openpif_core_top.sv "A/D 硬件更新" 注释 / system.md §13）	st_q:ST_AD_REQ
+rtl/mmu/openpif_ptw.sv	333	line	unimplemented	menvcfg.ADUE PTE A/D 写回未实现：core_top 的 PTW probe 口只读，ADUE=1 时 SIM 直接 $error+$stop（openpif_core_top.sv "A/D 硬件更新" 注释 / system.md §13）	
+rtl/mmu/openpif_ptw.sv	351	fsm	unimplemented	menvcfg.ADUE PTE A/D 写回未实现：core_top 的 PTW probe 口只读，ADUE=1 时 SIM 直接 $error+$stop（openpif_core_top.sv "A/D 硬件更新" 注释 / system.md §13）	st_q:ST_AD_REQ->ST_AD_WAIT
+rtl/mmu/openpif_ptw.sv	351	line	unimplemented	menvcfg.ADUE PTE A/D 写回未实现：core_top 的 PTW probe 口只读，ADUE=1 时 SIM 直接 $error+$stop（openpif_core_top.sv "A/D 硬件更新" 注释 / system.md §13）	
+rtl/mmu/openpif_ptw.sv	360	fsm	unimplemented	menvcfg.ADUE PTE A/D 写回未实现：core_top 的 PTW probe 口只读，ADUE=1 时 SIM 直接 $error+$stop（openpif_core_top.sv "A/D 硬件更新" 注释 / system.md §13）	st_q:ST_AD_WAIT->ST_DONE
+rtl/mmu/openpif_ptw.sv	360	line	unimplemented	menvcfg.ADUE PTE A/D 写回未实现：core_top 的 PTW probe 口只读，ADUE=1 时 SIM 直接 $error+$stop（openpif_core_top.sv "A/D 硬件更新" 注释 / system.md §13）	

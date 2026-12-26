@@ -1,0 +1,19 @@
+{
+  "ip": "Pif_fp_madd_dr",
+  "module": "Pif_fp_madd_dr_23_8_1_1_0",
+  "params": {
+    "SIG_WIDTH": 23,
+    "EXP_WIDTH": 8,
+    "USE_DENORMALS": 1,
+    "ARCH": 1,
+    "NAN_BEHAVIOR": 0
+  },
+  "widths": {
+    "a": 32,
+    "b": 32,
+    "c": 32,
+    "rnd_mode": 2,
+    "z": 32,
+    "status": 8
+  }
+}

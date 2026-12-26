@@ -1,0 +1,1 @@
+signature 字段含陷阱/中断次数等依赖 mtimecmp 时序的量，不作 golden 对拍（见 README §2 判据表）

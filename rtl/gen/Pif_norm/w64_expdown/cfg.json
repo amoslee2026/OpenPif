@@ -1,0 +1,18 @@
+{
+  "ip": "Pif_norm",
+  "module": "Pif_norm_64_64_11_1",
+  "params": {
+    "A_WIDTH": 64,
+    "SRCH_WIND": 64,
+    "EXP_WIDTH": 11,
+    "EXP_CTRL": 1
+  },
+  "widths": {
+    "a": 64,
+    "exp_offset": 11,
+    "no_detect": 1,
+    "ovfl": 1,
+    "b": 64,
+    "exp_adj": 11
+  }
+}

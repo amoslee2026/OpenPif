@@ -1,0 +1,24 @@
+`verilator_config
+// OPENPIF RTL 的 Verilator 快检豁免清单
+//
+// 语法（Verilator 5.x `.vlt` 配置文件）：首行必须是 `verilator_config；
+// 每条豁免 MUST 写明理由、影响范围与到期条件（复查时逐条重新确认）。
+// 本文件仅用于 rtl/**；生成的 TB 由 verification/tb/generated/lint.sh 单独豁免。
+// 商用签核（VC Static / SpyGlass）不读取本文件，其 waiver 另行管理。
+//
+// 示例：
+//   lint_off -rule UNUSEDSIGNAL -file "*/rtl/foo/bar.sv" -match "*dbg_bus*"
+//   lint_on  -rule UNUSEDSIGNAL
+//
+// 当前无活动豁免。
+
+// ── 已登记豁免（逐条复查） ──────────────────────────────────────────────
+// SYNCASYNCNET（openpif_reset_sync.sv）：异步复位同步器的固有形态——同一信号既异步置位
+//   又同步使用（async_reg 属性供综合/STA 识别）。已在模块内局部 lint_off，此处登记理由；
+//   复查条件：若改用综合库自带的 sync cell，则删除该局部 lint_off。
+
+// ── 仿真专用模型的 lint 豁免（不进综合，不影响判据） ────────────────────────
+// verification/tb/unit/sram_macro_cells_beh.sv：站点 SRAM 宏的行为替身（1 拍读 + 位写使能），
+// 只在 `--define OPENPIF_RAM_MACRO` 的 lint/仿真里使用；厂商真模型里一堆 DFT/修复/低功耗
+// 引脚在本替身中故意不接（BC2/WTSEL 等），UNUSEDSIGNAL 属预期。
+lint_off -rule UNUSEDSIGNAL -file "*verification/tb/unit/sram_macro_cells_beh.sv"

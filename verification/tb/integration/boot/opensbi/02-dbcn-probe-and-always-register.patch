@@ -1,0 +1,34 @@
+--- lib/sbi/sbi_ecall_dbcn.c	2026-12-07 15:52:51.257171087 +0800
++++ $TMPDIR/OpenPif/opensbi-vanilla/lib/sbi/sbi_ecall_dbcn.c	2026-12-07 16:25:16.884263862 +0800
+@@ -52,10 +52,17 @@
+ 				   regs->a0, regs->a1, regs->a2, smode);
+ 			return SBI_ERR_INVALID_PARAM;
+ 		}
+-		if (funcid == SBI_EXT_DBCN_CONSOLE_WRITE)
++		if (funcid == SBI_EXT_DBCN_CONSOLE_WRITE) {
++			sbi_printf("[dbcn] WRITE a0(len)=%lx a1(buf)=%lx a2=%lx smode=%lu\n",
++				   regs->a0, regs->a1, regs->a2, smode);
+ 			*out_val = sbi_nputs((const char *)regs->a1, regs->a0);
+-		else
++			sbi_printf("[dbcn] nputs ret=%lu first='%c'%c\n", *out_val,
++				   (*(const char *)regs->a1),
++				   ((*out_val) > 1) ? (*(const char *)(regs->a1 + 1)) : ' ');
++		} else {
++			sbi_printf("[dbcn] READ a0=%lx a1=%lx\n", regs->a0, regs->a1);
+ 			*out_val = sbi_ngets((char *)regs->a1, regs->a0);
++		}
+ 		return 0;
+ 	case SBI_EXT_DBCN_CONSOLE_WRITE_BYTE:
+ 		sbi_putc(regs->a0);
+@@ -71,9 +78,8 @@
+ 
+ static int sbi_ecall_dbcn_register_extensions(void)
+ {
+-	if (!sbi_console_get_device())
+-		return 0;
+-
++	/* I-BOOT-KERNEL：注册时机若早于 console 初始化，原判断会让整条 DBCN 扩展
++	 * 不注册（内核 ecall 得到 NOT_SUPPORTED、零输出）。改为始终注册。 */
+ 	return sbi_ecall_register_extension(&ecall_dbcn);
+ }
+ 

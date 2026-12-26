@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# EXC-02 — check_timing 无 no_clock/data_check_no_clock(未约束时钟)
+set -u
+[ -n "${OUT:-}" ] || OUT=.
+f="$OUT/sdc_check.json"
+[ -s "$f" ] || { echo "FAIL: no sdc_check.json"; exit 1; }
+python3 - "$f" <<PY
+import json, sys
+d = json.load(open(sys.argv[1]))
+if (d.get("no_clock") or 0) > 0:
+    print("FAIL: no_clock=%d" % d["no_clock"])
+    sys.exit(1)
+print("PASS: no_clock=0")
+PY

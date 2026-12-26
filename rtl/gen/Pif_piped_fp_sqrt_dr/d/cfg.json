@@ -1,0 +1,21 @@
+{
+  "ip": "Pif_piped_fp_sqrt_dr",
+  "module": "Pif_piped_fp_sqrt_dr_52_11_1_1_8_1",
+  "params": {
+    "SIG_WIDTH": 52,
+    "EXP_WIDTH": 11,
+    "USE_DENORMALS": 1,
+    "IN_REG": 1,
+    "STAGES": 8,
+    "OUT_REG": 1
+  },
+  "widths": {
+    "clk": 1,
+    "rst_n": 1,
+    "a": 64,
+    "rnd_mode": 2,
+    "en": 9,
+    "z": 64,
+    "status": 8
+  }
+}

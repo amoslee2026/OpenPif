@@ -1,0 +1,20 @@
+# CoreMark-PRO 官方 9-workload 结果（刷新于 2026-12-09）
+# 口径：perf ELF（-i1 -v0），2.5 GHz 计分频率（period 0.4 ns），timed window = al_signal_start..al_signal_finished
+# ips = iterations / (ticks * 0.4 ns)；partial mark = 1000 * geomean(ips_i / ref_i)，仅覆盖有读数的 workload（non-official）
+# 本轮复跑：RTL main 5f6b74141 + a7a621170（LSU C 级旁路顺序修复），rtl fp 13b5e81b；
+#           跑法 bash testbenchs/coremark-pro-official/run_official.sh run <wl>，日志 logs/rtl_core/cmpofficial/<wl>-perf/
+# 其余三支：12-07/08 台账 E-CMP-5OF9-20261208（commit 0c01ab89c），本地日志已不在（wt/cmprun2 已回收），
+#           以 reports/experiment/cmp-rerun2-20261207.md §4 的 ips 为准。
+# 未跑四支：core / nnet_test / zip-test / loops-all-mid-10k-sp —— 仿真规模不可行
+#           （1.95e9–3.7e9 拍，8 线程 50–96 h/支），不是内存装不下（ELF 65–175 KB）。
+workload	mode	status	cycles	retired	ipc	tohost	ticks	iters	ips	errs	rc	dir	source
+sha-test	perf	pass	23045531	51522249	2.2357	1	13375133	1	186.914	0	0	sha-test-perf	rerun-20261209/fp-13b5e81b
+cjpeg-rose7-preset	perf	pass	24630637	39883449	1.6193	1	24534008	1	101.899	0	0	cjpeg-rose7-preset-perf	rerun-20261209/fp-13b5e81b
+radix2-big-64k	perf	pass	47933586	-	-	1	-	1	59.516	0	0	-	ledger-0c01ab89c
+linear_alg-mid-100x100-sp	perf	pass	153049370	-	-	1	-	1	17.202	0	0	-	ledger-0c01ab89c
+parser-125k	perf	pass	203176973	-	-	1	-	1	16.953	0	0	-	ledger-0c01ab89c
+core	perf	not-run	-	-	-	-	-	-	-	-	-	-	compute-limited: 1.2e9 cap, ~50-96 h
+nnet_test	perf	not-run	-	-	-	-	-	-	-	-	-	-	compute-limited
+zip-test	perf	not-run	-	-	-	-	-	-	-	-	-	-	compute-limited
+loops-all-mid-10k-sp	perf	not-run	-	-	-	-	-	-	-	-	-	-	compute-limited: 1.2e9 cap
+# coverage 5/9 -> 1000*geomean = 1556.41 (non-official; cert_mark.pl 要求 9/9 才出 mark)

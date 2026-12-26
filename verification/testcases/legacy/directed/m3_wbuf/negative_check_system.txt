@@ -1,0 +1,168 @@
+[sim] case=m3_wbuf  hex=<repo>/testcases/directed/m3_wbuf/m3_wbuf.hex
+[sim] rtl files=26  log=<repo>/logs/sim/m3_wbuf/sim.log
+WBMAX cyc=352 len=1 vld=00000001
+WBALLOC cyc=352 slot=0 line=002000800 bank=0
+WBPICK cyc=352 b=0 slot=0 line=002000800 vld=00000001
+WBFREE cyc=363 slot=0
+WBALLOC cyc=410 slot=0 line=002000c00 bank=0
+WBPICK cyc=410 b=0 slot=0 line=002000c00 vld=00000001
+WBFREE cyc=421 slot=0
+WBALLOC cyc=466 slot=0 line=002001000 bank=0
+WBPICK cyc=466 b=0 slot=0 line=002001000 vld=00000001
+WBFREE cyc=477 slot=0
+WBALLOC cyc=537 slot=0 line=002000800 bank=0
+WBPICK cyc=537 b=0 slot=0 line=002000800 vld=00000001
+WBFREE cyc=548 slot=0
+WBALLOC cyc=610 slot=0 line=002000c00 bank=0
+WBPICK cyc=610 b=0 slot=0 line=002000c00 vld=00000001
+WBFREE cyc=621 slot=0
+WBALLOC cyc=647 slot=0 line=002001000 bank=0
+WBPICK cyc=647 b=0 slot=0 line=002001000 vld=00000001
+WBFREE cyc=658 slot=0
+WBALLOC cyc=731 slot=0 line=002000402 bank=0
+WBPICK cyc=731 b=0 slot=0 line=002000402 vld=00000001
+WBFREE cyc=742 slot=0
+WBALLOC cyc=872 slot=0 line=002000402 bank=0
+WBPICK cyc=872 b=0 slot=0 line=002000402 vld=00000001
+WBFREE cyc=883 slot=0
+WBALLOC cyc=1176 slot=0 line=002000800 bank=0
+WBPICK cyc=1176 b=0 slot=0 line=002000800 vld=00000001
+WBFREE cyc=1187 slot=0
+WBALLOC cyc=1211 slot=0 line=002000c00 bank=0
+WBPICK cyc=1211 b=0 slot=0 line=002000c00 vld=00000001
+WBFREE cyc=1222 slot=0
+WBALLOC cyc=1248 slot=0 line=002001000 bank=0
+WBPICK cyc=1248 b=0 slot=0 line=002001000 vld=00000001
+WBFREE cyc=1259 slot=0
+WBALLOC cyc=1332 slot=0 line=002000404 bank=0
+WBPICK cyc=1332 b=0 slot=0 line=002000404 vld=00000001
+WBFREE cyc=1343 slot=0
+WBALLOC cyc=1435 slot=0 line=002000404 bank=0
+WBPICK cyc=1435 b=0 slot=0 line=002000404 vld=00000001
+WBFREE cyc=1446 slot=0
+WBALLOC cyc=1699 slot=0 line=002000800 bank=0
+WBPICK cyc=1699 b=0 slot=0 line=002000800 vld=00000001
+WBFREE cyc=1710 slot=0
+WBALLOC cyc=1736 slot=0 line=002000c00 bank=0
+WBPICK cyc=1736 b=0 slot=0 line=002000c00 vld=00000001
+WBFREE cyc=1747 slot=0
+WBALLOC cyc=1771 slot=0 line=002001000 bank=0
+WBPICK cyc=1771 b=0 slot=0 line=002001000 vld=00000001
+WBFREE cyc=1782 slot=0
+WBALLOC cyc=1855 slot=0 line=002000406 bank=0
+WBPICK cyc=1855 b=0 slot=0 line=002000406 vld=00000001
+WBFREE cyc=1866 slot=0
+WBALLOC cyc=1958 slot=0 line=002000406 bank=0
+WBPICK cyc=1958 b=0 slot=0 line=002000406 vld=00000001
+WBFREE cyc=1969 slot=0
+WBALLOC cyc=2224 slot=0 line=002000800 bank=0
+WBPICK cyc=2224 b=0 slot=0 line=002000800 vld=00000001
+WBFREE cyc=2235 slot=0
+WBALLOC cyc=2259 slot=0 line=002000c00 bank=0
+WBPICK cyc=2259 b=0 slot=0 line=002000c00 vld=00000001
+WBFREE cyc=2270 slot=0
+WBALLOC cyc=2296 slot=0 line=002001000 bank=0
+WBPICK cyc=2296 b=0 slot=0 line=002001000 vld=00000001
+WBFREE cyc=2307 slot=0
+WBALLOC cyc=2380 slot=0 line=002000408 bank=0
+WBPICK cyc=2380 b=0 slot=0 line=002000408 vld=00000001
+WBFREE cyc=2391 slot=0
+WBALLOC cyc=2483 slot=0 line=002000408 bank=0
+WBPICK cyc=2483 b=0 slot=0 line=002000408 vld=00000001
+WBFREE cyc=2494 slot=0
+WBALLOC cyc=2747 slot=0 line=002000800 bank=0
+WBPICK cyc=2747 b=0 slot=0 line=002000800 vld=00000001
+WBFREE cyc=2758 slot=0
+WBALLOC cyc=2784 slot=0 line=002000c00 bank=0
+WBPICK cyc=2784 b=0 slot=0 line=002000c00 vld=00000001
+WBFREE cyc=2795 slot=0
+WBALLOC cyc=2819 slot=0 line=002001000 bank=0
+WBPICK cyc=2819 b=0 slot=0 line=002001000 vld=00000001
+WBFREE cyc=2830 slot=0
+WBALLOC cyc=2903 slot=0 line=00200040a bank=0
+WBPICK cyc=2903 b=0 slot=0 line=00200040a vld=00000001
+WBFREE cyc=2914 slot=0
+WBALLOC cyc=3006 slot=0 line=00200040a bank=0
+WBPICK cyc=3006 b=0 slot=0 line=00200040a vld=00000001
+WBFREE cyc=3017 slot=0
+WBALLOC cyc=3272 slot=0 line=002000800 bank=0
+WBPICK cyc=3272 b=0 slot=0 line=002000800 vld=00000001
+WBFREE cyc=3283 slot=0
+WBALLOC cyc=3307 slot=0 line=002000c00 bank=0
+WBPICK cyc=3307 b=0 slot=0 line=002000c00 vld=00000001
+WBFREE cyc=3318 slot=0
+WBALLOC cyc=3344 slot=0 line=002001000 bank=0
+WBPICK cyc=3344 b=0 slot=0 line=002001000 vld=00000001
+WBFREE cyc=3355 slot=0
+WBALLOC cyc=3428 slot=0 line=00200040c bank=0
+WBPICK cyc=3428 b=0 slot=0 line=00200040c vld=00000001
+WBFREE cyc=3439 slot=0
+WBALLOC cyc=3531 slot=0 line=00200040c bank=0
+WBPICK cyc=3531 b=0 slot=0 line=00200040c vld=00000001
+WBFREE cyc=3542 slot=0
+WBALLOC cyc=3795 slot=0 line=002000800 bank=0
+WBPICK cyc=3795 b=0 slot=0 line=002000800 vld=00000001
+WBFREE cyc=3806 slot=0
+WBALLOC cyc=3832 slot=0 line=002000c00 bank=0
+WBPICK cyc=3832 b=0 slot=0 line=002000c00 vld=00000001
+WBFREE cyc=3843 slot=0
+WBALLOC cyc=3867 slot=0 line=002001000 bank=0
+WBPICK cyc=3867 b=0 slot=0 line=002001000 vld=00000001
+WBFREE cyc=3878 slot=0
+WBALLOC cyc=3951 slot=0 line=00200040e bank=0
+WBPICK cyc=3951 b=0 slot=0 line=00200040e vld=00000001
+WBFREE cyc=3962 slot=0
+WBALLOC cyc=4054 slot=0 line=00200040e bank=0
+WBPICK cyc=4054 b=0 slot=0 line=00200040e vld=00000001
+WBFREE cyc=4065 slot=0
+WBALLOC cyc=4320 slot=0 line=002000800 bank=0
+WBPICK cyc=4320 b=0 slot=0 line=002000800 vld=00000001
+WBFREE cyc=4331 slot=0
+WBALLOC cyc=4355 slot=0 line=002000c00 bank=0
+WBPICK cyc=4355 b=0 slot=0 line=002000c00 vld=00000001
+WBFREE cyc=4366 slot=0
+WBALLOC cyc=4392 slot=0 line=002001000 bank=0
+WBPICK cyc=4392 b=0 slot=0 line=002001000 vld=00000001
+WBFREE cyc=4403 slot=0
+WBALLOC cyc=4476 slot=0 line=002000410 bank=0
+WBPICK cyc=4476 b=0 slot=0 line=002000410 vld=00000001
+WBFREE cyc=4487 slot=0
+WBALLOC cyc=4579 slot=0 line=002000410 bank=0
+WBPICK cyc=4579 b=0 slot=0 line=002000410 vld=00000001
+WBFREE cyc=4590 slot=0
+RESULT m3_wbuf PASS 4882
+SIG 0000 00000002
+SIG 0004 22222222
+SIG 0008 00000002
+SIG 000c 22222222
+SIG 0010 00000002
+SIG 0014 22222222
+SIG 0018 00000002
+SIG 001c 22222222
+SIG 0020 00000002
+SIG 0024 22222222
+SIG 0028 00000002
+SIG 002c 22222222
+SIG 0030 00000002
+SIG 0034 22222222
+SIG 0038 00000002
+SIG 003c 22222222
+SIG 0040 00000001
+SIG 0044 11111111
+SIG 0048 00000001
+SIG 004c 11111111
+SIG 0050 00000001
+SIG 0054 11111111
+SIG 0058 00000001
+SIG 005c 11111111
+SIG 0060 00000001
+SIG 0064 11111111
+SIG 0068 00000001
+SIG 006c 11111111
+SIG 0070 00000001
+SIG 0074 11111111
+SIG 0078 00000001
+SIG 007c 11111111
+[sim] RESULT m3_wbuf PASS 4882
+[sim] signature: MATCH (<repo>/testcases/directed/m3_wbuf/expected.txt)
+[sim] PASS m3_wbuf

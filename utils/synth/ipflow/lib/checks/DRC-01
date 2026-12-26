@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# DRC-01 — DRC:收集的块报告无 check_design Error(每块 report/ 或 run.log)
+set -u
+[ -n "${OUT:-}" ] || OUT=.
+[ -n "${FIRST_WD:-}" ] || FIRST_WD=$(echo "$OUT"/blocks/wave* | head -1)
+[ -d "${FIRST_WD:-}" ] || { echo "PASS: 无块工作目录(link/无产物)"; exit 0; }
+python3 - "$FIRST_WD" <<PY
+import os, re, sys
+wd = sys.argv[1]
+bad = []
+for root, _d, files in os.walk(wd):
+    for fn in files:
+        if fn not in ("check_design.rpt", "run.log"):
+            continue
+        try:
+            txt = open(os.path.join(root, fn), encoding="utf-8",
+                       errors="replace").read()
+        except Exception:
+            continue
+        for m in re.finditer(r"^\s*(Error:\s*.*)$", txt, re.M):
+            if "check_design" in fn or "VER-" in m.group(1):
+                bad.append("%s: %s" % (fn, m.group(1)[:60]))
+if bad:
+    print("FAIL: %d DRC errors (%s)" % (len(bad), " | ".join(bad[:3])))
+    sys.exit(1)
+print("PASS: 无 check_design Error")
+PY

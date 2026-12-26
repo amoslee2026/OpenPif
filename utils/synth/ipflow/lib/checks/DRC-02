@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# DRC-02 — DRC:unconstrained endpoints 已豁免或为 0(coverage/sdc_check 任一为 0)
+set -u
+[ -n "${OUT:-}" ] || OUT=.
+f="$OUT/sdc_check.json"
+g="$OUT/coverage.json"
+[ -s "$f" ] || [ -s "$g" ] || { echo "FAIL: 无 sdc_check.json/coverage.json"; exit 1; }
+python3 - "$f" "$g" <<PY
+import json, os, sys
+sf, cf = sys.argv[1], sys.argv[2]
+u = 0
+if os.path.isfile(sf) and os.path.getsize(sf):
+    u = json.load(open(sf)).get("unconstrained_endpoints") or 0
+if u == 0 and os.path.isfile(cf) and os.path.getsize(cf):
+    u = json.load(open(cf)).get("uncovered_total") or 0
+if u:
+    print("FAIL: unconstrained/uncovered=%d" % u)
+    sys.exit(1)
+print("PASS: unconstrained=0")
+PY

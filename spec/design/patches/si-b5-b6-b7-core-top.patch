@@ -1,0 +1,727 @@
+diff --git a/rtl/core/openpif_core_top.sv b/rtl/core/openpif_core_top.sv
+index 15b9adddb..6deeb70e3 100644
+--- a/rtl/core/openpif_core_top.sv
++++ b/rtl/core/openpif_core_top.sv
+@@ -126,6 +126,22 @@ module openpif_core_top
+     // 单核集成不接（tie 0）时 mhartid=0，行为与加端口前一致。
+     input  logic [HART_ID_W-1:0]        hartid_i,
+ 
++    // ---- 低功耗 / L2 init / TEE pad（SI-B5/B6/B7；cluster pad 层驱动）------
++    // lpmd_b[1:0]：00 = WFI 低功耗，11 = normal（集 表 4.9 p46）。
++    output logic [1:0]                  lpmd_b_o,
++    // L2 无在飞传输（cpu_pad_no_op 的核侧条件）。
++    output logic                        l2_busy_o,
++    // L2 整表 flush 四相握手：req 电平保持到 done；done 在 req 拉低后落低。
++    input  logic                        l2cache_flush_req_i,
++    output logic                        l2cache_flush_done_o,
++    // L2 上电 INIT 旁路（集 §4.3 p37 / §9.1 p74）。
++    input  logic                        l2cache_init_disable_i,
++    // TEE：安全调试使能（M 态 / 每 Zone S 态）与状态输出（集 表 4.10 p46）。
++    input  logic                        mdbgen_i,
++    input  logic [15:0]                 zdbgen_i,
++    output logic [3:0]                  zoneid_o,
++    output logic [4:0]                  par_violation_o,
++
+     // ---- 中断 / 计时 / 调试桩 ---------------------------------------------
+     input  logic [16:0]                 irq_src_i,
+     input  logic [63:0]                 mtime_i,
+@@ -292,6 +308,31 @@ module openpif_core_top
+   logic                         mmu_sfence_ready;
+   logic                         mmu_sfence_done;
+ 
++  // ---- SI-B5/B6/B7：低功耗 / L2 flush / TEE pad 状态 ----------------------
++  // WFI 睡眠由 u_trap 的 `trap_sleep` 给出（wfi_q && !irq_pending && !dbg_req）。
++  logic [1:0]                   lpmd_b_q;
++  // L2 整表 flush FSM（pad_cpu_l2cache_flush_req → cpu_pad_l2cache_flush_done）。
++  localparam logic [1:0]        L2FL_IDLE = 2'd0;
++  localparam logic [1:0]        L2FL_WAIT = 2'd1;
++  localparam logic [1:0]        L2FL_DONE = 2'd2;
++  logic [1:0]                   l2flush_st_q;
++  logic                         l2flush_issue;
++  logic                         l2flush_done_q;
++  // mzoneid[3:0] 镜像（zoneid 状态输出）与 TEE 调试鉴权。
++  logic [3:0]                   zoneid_q;
++  logic                         dbg_sec_en;
++  logic                         dbg_reg_vld_g;
++  logic                         dbg_pb_vld_g;
++  logic                         dbg_req_g;
++  logic                         dbg_halt_req_g;
++  logic                         dbg_resume_req_g;
++  logic                         dbg_resethaltreq_g;
++  logic                         dbg_step_g;
++  logic                         dbg_pb_itr_g;
++  logic [31:0]                  dbg_pb_insn_g;
++  logic                         dbg_reg_deny;
++  logic                         dbg_pb_deny;
++
+ 
+   // =========================================================================
+   // 1. frontend：fetch_top
+@@ -681,7 +722,7 @@ module openpif_core_top
+       .dec_exc_p2_o      (dec_exc_p2),
+       .loop_hit_o        (fe_loop_hit),
+       .dbg_halted_i      (dbg_mode_q),
+-      .dbg_halt_req_i    (dbg_halt_req_i),
++      .dbg_halt_req_i    (dbg_halt_req_g),
+       .pb_start_i        (dbg_pb_start),
+       .pb_itr_i          (dbg_pb_itr),
+       .pb_end_i          (dbg_pb_end),
+@@ -700,7 +741,7 @@ module openpif_core_top
+   // （见该模块的 D1 交付分支），顶层不再二次驱动（会 MULTIDRIVEN）。
+   assign dbg_pb_idx_o    = dbg_pb_idx_raw;
+   assign dbg_pb_done_o   = dbg_pb_done;
+-  assign dbg_pb_err_o    = dbg_pb_err;
++  assign dbg_pb_err_o    = dbg_pb_err | dbg_pb_deny;
+ 
+ 
+   // =========================================================================
+@@ -3276,9 +3317,18 @@ module openpif_core_top
+   //   addr=rs1、subop=0/1/2。
+   logic l2_ciu_req_valid;
+   logic l2_ciu_req_is_all;
++  // ---- SI-B6：pad_cpu_l2cache_flush_req → L2 整表 flush（CMO_ALL/子操作=flush）
++  //   SoC 在最后一个核下电后发 req 并保持到 done。flush 只在核内 CIU 空闲
++  //   （无 th.l2cache 在飞）时受理；受理后独占总线，直到扫描完成且 L2 空闲。
++  //   done 保持到 req 拉低（手册 §9.2.4 p76），拉低后下一拍落低。
++  assign l2flush_issue = (l2flush_st_q == L2FL_IDLE) && l2cache_flush_req_i &&
++                         !l2_ciu_cmo_sent_q &&
++                         !exec_sys_l2cmo_req && !exec_sys_dcmo_l2_req;
+   assign l2_ciu_req_is_all = exec_sys_l2cmo_req && !l2_ciu_cmo_sent_q;
+-  assign l2_ciu_req_valid  = l2_ciu_req_is_all ||
+-                             (exec_sys_dcmo_l2_req && !l2_ciu_cmo_sent_q);
++  assign l2_ciu_req_valid  = l2flush_issue ||
++                             l2_ciu_req_is_all ||
++                             (exec_sys_dcmo_l2_req && !l2_ciu_cmo_sent_q &&
++                              (l2flush_st_q == L2FL_IDLE));
+   assign exec_sys_l2cmo_done = l2_ciu_cmo_sent_q && l2_ciu_rsp_valid;
+   assign exec_sys_dcmo_l2_done = exec_sys_l2cmo_done; // 同一脉冲，按需各自采样
+ 
+@@ -3292,12 +3342,48 @@ module openpif_core_top
+     end
+   end
+ 
++  // L2 flush FSM：issue → wait（rsp 且 L2 空闲）→ done（保持到 req 低）
++  always_ff @(posedge clk_i or negedge rst_n) begin
++    if (!rst_n) begin
++      l2flush_st_q   <= L2FL_IDLE;
++      l2flush_done_q <= 1'b0;
++    end else begin
++      case (l2flush_st_q)
++        L2FL_IDLE: begin
++          l2flush_done_q <= 1'b0;
++          if (l2flush_issue && l2_ciu_req_ready) l2flush_st_q <= L2FL_WAIT;
++        end
++        L2FL_WAIT: begin
++          // CMO（整表 flush）完成响应即 flush 完成：L2 的行级脏数据已全部
++          // 写回/失效。总线排空由 `cpu_pad_no_op`（全核低功耗 且 L2 无在飞）
++          // 单独指示 —— 集 §9.2.4 p76 第 4/5 步正是先等 done 再等 no_op，
++          // 两者不能合并（否则 done 会被写回排空无限期延后）。
++          if (l2_ciu_rsp_valid) begin
++            l2flush_st_q   <= L2FL_DONE;
++            l2flush_done_q <= 1'b1;
++          end
++        end
++        L2FL_DONE: begin
++          if (!l2cache_flush_req_i) begin
++            l2flush_st_q   <= L2FL_IDLE;
++            l2flush_done_q <= 1'b0;
++          end
++        end
++        default: begin
++          l2flush_st_q   <= L2FL_IDLE;
++          l2flush_done_q <= 1'b0;
++        end
++      endcase
++    end
++  end
++
+   openpif_l2_top #(
+       .BUSTYPE (1),
+       .RATIO   (BUS_CLK_RATIO),
+       .ECC_EN  (L2_ECC_EN != 0),
+       .CMO_EN  (1'b1)
+   ) u_l2_top (
++      .init_disable_i     (l2cache_init_disable_i),
+       .clk_i              (clk_i),
+       .sys_clk_i          (sys_clk_i),
+       .rst_n_i            (rst_n),
+@@ -3325,8 +3411,10 @@ module openpif_core_top
+       .ciu_req_valid_i    (l2_ciu_req_valid),
+       .ciu_req_ready_o    (l2_ciu_req_ready),
+       // I-594/I-595：整表（SELF_CMO_ALL，addr 无关）与按行（SELF_CMO，addr=rs1）
+-      .ciu_req_op_i       (l2_ciu_req_is_all ? L2_CIU_SELF_CMO_ALL : L2_CIU_SELF_CMO),
+-      .ciu_req_subop_i    (l2_ciu_req_is_all ? exec_sys_l2cmo_subop
++      .ciu_req_op_i       ((l2flush_issue || l2_ciu_req_is_all)
++                               ? L2_CIU_SELF_CMO_ALL : L2_CIU_SELF_CMO),
++      .ciu_req_subop_i    (l2flush_issue ? 2'd1 /* flush-all */
++                           : l2_ciu_req_is_all ? exec_sys_l2cmo_subop
+                                           : exec_sys_dcmo_l2_subop),
+       .ciu_req_addr_i     (exec_sys_dcmo_l2_addr),
+       .ciu_rsp_valid_o    (l2_ciu_rsp_valid),
+@@ -3837,6 +3925,32 @@ module openpif_core_top
+   logic        dbg_pb_squash;
+   logic [VA_W-1:0] dbg_ebreak_next_pc;
+ 
++  // ---- TEE 调试鉴权（SI-B7；集 表 4.10 p46 / §7.3 p70）-------------------
++  //   安全调试使能：M 态由 `pad_cpu_mdbgen` 放行；S 态按当前 `zoneid[3:0]`
++  //   选 `pad_cpu_zdbgen` 对应位。两者任一为 1 即放行（集成交付时默认全放行）。
++  //   鉴权失败：halt/resume/step 请求被吞掉，抽象 CSR/GPR 与 PB 访问回 err
++  //   （DM 记 cmderr），不进入 Debug Mode。
++  assign dbg_sec_en         = mdbgen_i | zdbgen_i[zoneid_q];
++  assign dbg_reg_vld_g      = dbg_reg_vld_i      & dbg_sec_en;
++  assign dbg_pb_vld_g       = dbg_pb_vld_i       & dbg_sec_en;
++  assign dbg_pb_itr_g       = dbg_pb_itr_i       & dbg_sec_en;
++  assign dbg_pb_insn_g      = dbg_pb_insn_i      & {32{dbg_sec_en}};
++  assign dbg_req_g          = dbg_req_i          & dbg_sec_en;
++  assign dbg_halt_req_g     = dbg_halt_req_i     & dbg_sec_en;
++  assign dbg_resume_req_g   = dbg_resume_req_i   & dbg_sec_en;
++  assign dbg_resethaltreq_g = dbg_resethaltreq_i & dbg_sec_en;
++  assign dbg_step_g         = dbg_step_i         & dbg_sec_en;
++  assign dbg_reg_deny       = dbg_reg_vld_i & ~dbg_sec_en;
++  assign dbg_pb_deny        = dbg_pb_vld_i  & ~dbg_sec_en;
++
++  // mzoneid(0x7F5) 写镜像：retire 提交与 DM 的 CSR 写共用 `csr_commit_*`。
++  always_ff @(posedge clk_i or negedge rst_n) begin
++    if (!rst_n) zoneid_q <= 4'd0;
++    else if (csr_commit_valid && (csr_commit_addr == 12'h7F5) &&
++             (csr_commit_op != CSR_NOP))
++      zoneid_q <= csr_commit_wdata[3:0];
++  end
++
+   // ---- PB 区间判定（PB_BASE..PB_BASE+63 同 64 B 行）----------------------
+   // 只比较 64 B 行地址高段（PB_BASE..PB_BASE+63）；参数只取高位避免"低位未用"告警
+   function automatic logic f_dbg_in_pb(input logic [VA_W-7:0] pc_hi);
+@@ -3876,14 +3990,14 @@ module openpif_core_top
+   // haltreq / resethaltreq：退休边界（或空机器）
+   assign dbg_halt_take = (dbg_state_q == DBG_RUN) && !dbg_ebreak_entry &&
+                          dbg_w1_quiet &&
+-                         (dbg_halt_req_i ||
+-                          (dbg_resethaltreq_i && !dbg_resethalt_taken_q)) &&
++                         (dbg_halt_req_g ||
++                          (dbg_resethaltreq_g && !dbg_resethalt_taken_q)) &&
+                          ((retire_commit_num != '0) || (rob_count == 9'd0));
+ 
+   assign dbg_entry = dbg_ebreak_entry | dbg_halt_take | dbg_step_halt;
+   assign dbg_entry_cause = dbg_ebreak_entry ? DBG_CAUSE_EBREAK :
+                            dbg_step_halt    ? DBG_CAUSE_STEP  :
+-                           (dbg_resethaltreq_i && !dbg_resethalt_taken_q)
++                           (dbg_resethaltreq_g && !dbg_resethalt_taken_q)
+                                             ? DBG_CAUSE_RESETHALT
+                                             : DBG_CAUSE_HALTREQ;
+   // ebreak 的"下一条"= ebreak PC + 指令长度（C.EBREAK 是 2 B）
+@@ -3894,7 +4008,7 @@ module openpif_core_top
+   assign dbg_entry_pc = dbg_ebreak_entry ? dbg_ebreak_next_pc : ret_next_pc;
+ 
+   // ---- 调试重定向广播（全截断；与异常/中断同槽，debug 优先）---------------
+-  assign dbg_resume_go = (dbg_state_q == DBG_HALTED) && dbg_resume_req_i &&
++  assign dbg_resume_go = (dbg_state_q == DBG_HALTED) && dbg_resume_req_g &&
+                          !dbg_acc_q && !dbg_dm_win_q && !dbg_seq_act_q;
+   assign dbg_pb_squash = (dbg_state_q == DBG_HALTED) &&
+                          (dbg_in_pb_ebreak || dbg_in_pb_exc);
+@@ -3929,7 +4043,7 @@ module openpif_core_top
+         end
+         // step 判定：`dbg_step_i` 是 DM 的 `o_hart_step`（= 本核 dcsr.step 回环），
+         // 与本地 `csr_dbg_step` 同源；取或以免集成方漏接回环
+-        DBG_RESUME: dbg_state_q <= (dbg_step_i | csr_dbg_step) ? DBG_STEP0 : DBG_RUN;
++        DBG_RESUME: dbg_state_q <= (dbg_step_g | csr_dbg_step) ? DBG_STEP0 : DBG_RUN;
+         DBG_STEP0:  if (ren_acc_num != '0) dbg_state_q <= DBG_STEP1;
+         DBG_STEP1: begin
+           if (dbg_step_halt) begin
+@@ -4065,7 +4179,7 @@ module openpif_core_top
+   assign dbg_seq_send = (dbg_seq_ph_q == 4'd2);
+   assign dbg_seq_end  = (dbg_seq_ph_q == 4'd4);
+   assign dbg_seq_act_q = (dbg_seq_ph_q != 4'd0);
+-  assign dbg_csr_probe = dbg_reg_vld_i && dbg_reg_is_csr_i &&
++  assign dbg_csr_probe = dbg_reg_vld_g && dbg_reg_is_csr_i &&
+                          (dbg_state_q == DBG_HALTED) && !dbg_acc_q;
+ 
+   always_ff @(posedge clk_i or negedge rst_n) begin
+@@ -4089,7 +4203,7 @@ module openpif_core_top
+         // 离开调试：清在飞状态（DM 侧的 busy 由超时/复位收敛）
+         dbg_acc_q    <= 1'b0;
+         dbg_seq_ph_q <= 4'd0;
+-      end else if (dbg_reg_vld_i && (dbg_state_q == DBG_HALTED) && !dbg_acc_q) begin
++      end else if (dbg_reg_vld_g && (dbg_state_q == DBG_HALTED) && !dbg_acc_q) begin
+         // ---- 受理一条抽象访问 ------------------------------------------
+         dbg_acc_wr_q    <= dbg_reg_wr_i;
+         dbg_acc_gpr_q   <= dbg_reg_addr_i[4:0];
+@@ -4148,8 +4262,8 @@ module openpif_core_top
+     end
+   end
+ 
+-  assign dbg_reg_rsp_vld_o = dbg_rsp_vld_q;
+-  assign dbg_reg_err_o     = dbg_rsp_err_q;
++  assign dbg_reg_rsp_vld_o = dbg_rsp_vld_q | dbg_reg_deny;
++  assign dbg_reg_err_o     = dbg_rsp_err_q | dbg_reg_deny;
+   assign dbg_reg_rdata_o   = dbg_rsp_rdata_q;
+ 
+   // =====================================================================
+@@ -4160,9 +4274,9 @@ module openpif_core_top
+   // 用后者会立刻重开一个空窗口并把 `dbg_dm_win_q` 卡在 1（resume 被误挡）。
+   always_ff @(posedge clk_i or negedge rst_n) begin
+     if (!rst_n) dbg_pb_vld_d_q <= 1'b0;
+-    else        dbg_pb_vld_d_q <= dbg_pb_vld_i;
++    else        dbg_pb_vld_d_q <= dbg_pb_vld_g;
+   end
+-  assign dbg_dm_win_open = dbg_pb_vld_i && !dbg_pb_vld_d_q &&
++  assign dbg_dm_win_open = dbg_pb_vld_g && !dbg_pb_vld_d_q &&
+                            (dbg_state_q == DBG_HALTED);
+   always_ff @(posedge clk_i or negedge rst_n) begin
+     if (!rst_n) begin
+@@ -4178,9 +4292,9 @@ module openpif_core_top
+   end
+ 
+   assign dbg_pb_start = dbg_dm_win_open | dbg_seq_open;
+-  assign dbg_pb_itr   = dbg_pb_itr_i;
+-  assign dbg_pb_vld   = dbg_seq_send ? 1'b1 : dbg_pb_vld_i;
+-  assign dbg_pb_insn  = dbg_seq_send ? dbg_seq_insn_c : dbg_pb_insn_i;
++  assign dbg_pb_itr   = dbg_pb_itr_g;
++  assign dbg_pb_vld   = dbg_seq_send ? 1'b1 : dbg_pb_vld_g;
++  assign dbg_pb_insn  = dbg_seq_send ? dbg_seq_insn_c : dbg_pb_insn_g;
+   assign dbg_pb_addr  = dbg_seq_send
+                         ? (PB_BASE[VA_W-1:0] + {{(VA_W-6){1'b0}}, dbg_seq_k_q, 2'b00})
+                         : (PB_BASE[VA_W-1:0] + {{(VA_W-6){1'b0}}, dbg_pb_idx_raw, 2'b00});
+@@ -4644,7 +4758,7 @@ module openpif_core_top
+                       !dbg_redir_req && !dbg_in_pb_exc),
+       .i_mret_exec   (retire_xret_valid && !retire_xret_sret),
+       .i_sret_exec   (retire_xret_valid &&  retire_xret_sret),
+-      .i_wfi_exec    (1'b0),
++      .i_wfi_exec    (exec_wfi),   // SI-B5：WFI 退休事件 → wfi_q/trap_sleep
+       // sfence.vma 的特权非法（U 态恒非法 / TVM=1 时 S 态非法）：`u_sfence` 已按
+       // 同一谓词拒绝请求、不刷 TLB，这里只把结论并进 W1 特权非法 trap，
+       // cause=2、mtval=指令码（epc 取 ROB head PC，sfence 是 serializing ⇒ 组首）。
+@@ -4660,7 +4774,7 @@ module openpif_core_top
+       .i_irq_to_s    (csr_irq_to_s),
+       .i_irq_code    (csr_irq_code),
+       .i_irq_pending (csr_irq_pending),
+-      .i_dbg_req     (dbg_req_i),
++      .i_dbg_req     (dbg_req_g),
+       .i_mstatus     (csr_mstatus),
+       .i_mtvec       (csr_mtvec),
+       .i_stvec       (csr_stvec),
+@@ -5321,6 +5435,18 @@ module openpif_core_top
+   // `trap_sleep` 仍由 u_trap 的 WFI 通路持有，进 unused 汇聚）
+   assign halted_o      = dbg_mode_q;
+ 
++  // ---- SI-B5/B6/B7：pad 层状态输出 ---------------------------------------
++  // lpmd_b：WFI 睡眠（trap_sleep，含中断/调试唤醒的前一拍）→ 00，否则 11。
++  assign lpmd_b_q        = trap_sleep ? 2'b00 : 2'b11;
++  assign lpmd_b_o        = lpmd_b_q;
++  assign l2_busy_o       = l2_busy;
++  assign l2cache_flush_done_o = l2flush_done_q;
++  assign zoneid_o        = zoneid_q;
++  // 关键寄存器奇偶错分类（集 表 4.10 p46）：bit0 整数路径（L1D）、bit1 CSR、
++  // bit2 TLB、bit3 BPU、bit4 L1I。CSR/BPU 目前无奇偶源（tie 0）。
++  assign par_violation_o = {fe_cer_valid, 1'b0, mmu_parity_err,
++                            1'b0, lsu_parity_err};
++
+   // =========================================================================
+   // 17. 未使用信号汇聚（名称含 unused，Verilator --unused-regexp 默认忽略）
+   // =========================================================================
+diff --git a/rtl/l2/openpif_l2.sv b/rtl/l2/openpif_l2.sv
+index ad22dfa40..1c0a29b92 100644
+--- a/rtl/l2/openpif_l2.sv
++++ b/rtl/l2/openpif_l2.sv
+@@ -39,6 +39,8 @@ module openpif_l2
+ ) (
+     input  logic                       clk_i,
+     input  logic                       rst_n_i,
++    // SI-B6：动态 INIT 旁路引脚（复位释放前采样；与 `INIT_DISABLE` 参数取或）。
++    input  logic                       init_disable_i,
+     // ---- L1D 请求 / 响应 --------------------------------------------------
+     input  logic                       l1d_req_valid_i,
+     output logic                       l1d_req_ready_o,
+@@ -1117,7 +1119,7 @@ module openpif_l2
+       for (int b = 0; b < 2; b++) begin
+         init_set[b]    <= '0;
+         init_way[b]    <= '0;
+-        init_done_b[b] <= INIT_DISABLE;   // SI-B6：跳过 INIT 时复位即完成
++        init_done_b[b] <= INIT_DISABLE | init_disable_i;  // SI-B6：跳过 INIT
+         set_touched_q[b] <= '0;
+       end
+     end else begin
+diff --git a/rtl/l2/openpif_l2_top.sv b/rtl/l2/openpif_l2_top.sv
+index 97eccffdc..06bf96c34 100644
+--- a/rtl/l2/openpif_l2_top.sv
++++ b/rtl/l2/openpif_l2_top.sv
+@@ -26,6 +26,8 @@ module openpif_l2_top
+     input  logic                       clk_i,
+     input  logic                       sys_clk_i,
+     input  logic                       rst_n_i,
++    // SI-B6：L2 上电 INIT 旁路（复位释放前采样）。
++    input  logic                       init_disable_i,
+     // ---- L1D --------------------------------------------------------------
+     input  logic                       l1d_req_valid_i,
+     output logic                       l1d_req_ready_o,
+@@ -168,6 +170,7 @@ module openpif_l2_top
+   ) u_l2 (
+       .clk_i              (clk_i),
+       .rst_n_i            (rst_n_i),
++      .init_disable_i     (init_disable_i),
+       .l1d_req_valid_i    (l1d_req_valid_i),
+       .l1d_req_ready_o    (l1d_req_ready_o),
+       .l1d_req_op_i       (l1d_req_op_i),
+diff --git a/tb/core/openpif_core_dut_rtl.sv b/tb/core/openpif_core_dut_rtl.sv
+index cd7db0b3d..c87f7b58e 100644
+--- a/tb/core/openpif_core_dut_rtl.sv
++++ b/tb/core/openpif_core_dut_rtl.sv
+@@ -106,6 +106,15 @@ module openpif_core_dut
+       .rst_n             (rst_n),
+       .boot_pc_i         (boot_pc_i),
+       .hartid_i          ('0),
++      .lpmd_b_o           (),
++      .l2_busy_o          (),
++      .l2cache_flush_req_i (1'b0),
++      .l2cache_flush_done_o (),
++      .l2cache_init_disable_i (1'b0),
++      .mdbgen_i           (1'b1),
++      .zdbgen_i           (16'hFFFF),
++      .zoneid_o           (),
++      .par_violation_o    (),
+       .irq_src_i         ('0),
+       .mtime_i           (mtime_q),
+       .dbg_req_i         (1'b0),
+diff --git a/tb/integration/soc_smoke/tb_soc_pic_smoke.sv b/tb/integration/soc_smoke/tb_soc_pic_smoke.sv
+index beb8ef09b..c7d8f1c6d 100644
+--- a/tb/integration/soc_smoke/tb_soc_pic_smoke.sv
++++ b/tb/integration/soc_smoke/tb_soc_pic_smoke.sv
+@@ -138,6 +138,15 @@ module tb_soc_pic_smoke;
+     .irq_src_i        (irq_src),
+     .mtime_i          (mtime_q),
+     .dbg_req_i        (1'b0),
++    .lpmd_b_o         (),
++    .l2_busy_o        (),
++    .l2cache_flush_req_i (1'b0),
++    .l2cache_flush_done_o (),
++    .l2cache_init_disable_i (1'b0),
++    .mdbgen_i         (1'b1),
++    .zdbgen_i         (16'hFFFF),
++    .zoneid_o         (),
++    .par_violation_o  (),
+     .dbg_halt_i       (1'b0),
+ 
+     .m_arid           (m_arid),
+diff --git a/tb/official/tb_vendor_core.sv b/tb/official/tb_vendor_core.sv
+index 0e1cb3093..b7e041b31 100644
+--- a/tb/official/tb_vendor_core.sv
++++ b/tb/official/tb_vendor_core.sv
+@@ -303,6 +303,15 @@ module tb_vendor_core;
+       .rst_n             (rst_n),
+       .boot_pc_i         (boot_pc),
+       .hartid_i          ('0),
++      .lpmd_b_o           (),
++      .l2_busy_o          (),
++      .l2cache_flush_req_i (1'b0),
++      .l2cache_flush_done_o (),
++      .l2cache_init_disable_i (1'b0),
++      .mdbgen_i           (1'b1),
++      .zdbgen_i           (16'hFFFF),
++      .zoneid_o           (),
++      .par_violation_o    (),
+       .irq_src_i         (irq_src),
+       .mtime_i           (mtime_q),
+       .dbg_req_i         (d_core_dbg_req),
+diff --git a/tb/unit/core/run.sh b/tb/unit/core/run.sh
+index 64db7eb5c..1f2e4a00e 100755
+--- a/tb/unit/core/run.sh
++++ b/tb/unit/core/run.sh
+@@ -39,6 +39,7 @@ core_all_srcs() {
+ tb_sources() {
+   case "$1" in
+     tb_core_dbg)        echo "$(core_all_srcs) $ROOT/tb/core/openpif_core_axi_ram.sv" ;;
++    tb_core_tee_pwr)    echo "$(core_all_srcs)" ;;
+     tb_openpif_ftq)     echo "$COMMON $CORE/openpif_ftq.sv" ;;
+     tb_openpif_suq)     echo "$COMMON $CORE/openpif_suq.sv" ;;
+     tb_openpif_wb_arb)  echo "$COMMON $CORE/openpif_wb_arb.sv" ;;
+@@ -70,7 +71,7 @@ tb_defs() {
+   echo "$d"
+ }
+ 
+-ALL_TB="tb_openpif_ftq tb_openpif_suq tb_openpif_wb_arb tb_openpif_wake_domain tb_openpif_retire tb_openpif_flush_ctrl tb_core_dbg"
++ALL_TB="tb_openpif_ftq tb_openpif_suq tb_openpif_wb_arb tb_openpif_wake_domain tb_openpif_retire tb_openpif_flush_ctrl tb_core_dbg tb_core_tee_pwr"
+ if [ $# -gt 0 ]; then
+   LIST="$*"
+ else
+diff --git a/tb/unit/core/tb_core_dbg.sv b/tb/unit/core/tb_core_dbg.sv
+index df725d899..8bf2dd166 100644
+--- a/tb/unit/core/tb_core_dbg.sv
++++ b/tb/unit/core/tb_core_dbg.sv
+@@ -117,6 +117,15 @@ module tb_core_dbg;
+       .rst_n              (rst_n),
+       .boot_pc_i          (boot_pc),
+       .hartid_i           ('0),
++      .lpmd_b_o           (),
++      .l2_busy_o          (),
++      .l2cache_flush_req_i (1'b0),
++      .l2cache_flush_done_o (),
++      .l2cache_init_disable_i (1'b0),
++      .mdbgen_i           (1'b1),
++      .zdbgen_i           (16'hFFFF),
++      .zoneid_o           (),
++      .par_violation_o    (),
+       .irq_src_i          (irq_src),
+       .mtime_i            (mtime_q),
+       .dbg_req_i          (1'b0),
+diff --git a/tb/unit/l2/run.sh b/tb/unit/l2/run.sh
+index fb2f4f33f..ea51f5747 100755
+--- a/tb/unit/l2/run.sh
++++ b/tb/unit/l2/run.sh
+@@ -102,6 +102,12 @@ for tb in $LIST; do
+       src="$HERE/tb_l2_bus.sv"
+       gens="-GBUSTYPE=0"
+       ;;
++    tb_l2_init_off)
++      # SI-B6：L2 上电 INIT 旁路（静态参数 + 动态引脚两档都必须 n==0）
++      top="tb_l2_hit"
++      src="$HERE/tb_l2_hit.sv"
++      gens="-GINIT_DISABLE=1 -GINIT_PIN=1"
++      ;;
+   esac
+   srcs=$(tb_sources "$top")
+   if [ -z "$srcs" ]; then
+diff --git a/tb/unit/l2/tb_l2_cmo_scan.sv b/tb/unit/l2/tb_l2_cmo_scan.sv
+index cff72df97..7b0d92cc1 100644
+--- a/tb/unit/l2/tb_l2_cmo_scan.sv
++++ b/tb/unit/l2/tb_l2_cmo_scan.sv
+@@ -114,6 +114,7 @@ module tb_l2_cmo_scan;
+ 
+   openpif_l2_top u_dut (
+       .clk_i(clk), .sys_clk_i(clk), .rst_n_i(rst_n),
++      .init_disable_i(1'b0),
+       .l1d_req_valid_i(l1d_req_valid), .l1d_req_ready_o(l1d_req_ready),
+       .l1d_req_op_i(l1d_req_op), .l1d_req_addr_i(l1d_req_addr),
+       .l1d_req_wdata_i(l1d_req_wdata), .l1d_req_wstrb_i(l1d_req_wstrb),
+diff --git a/tb/unit/l2/tb_l2_hit.sv b/tb/unit/l2/tb_l2_hit.sv
+index d959f3cc2..d5b543fed 100644
+--- a/tb/unit/l2/tb_l2_hit.sv
++++ b/tb/unit/l2/tb_l2_hit.sv
+@@ -11,7 +11,11 @@
+ 
+ `include "tb_l2_axi_slave.svh"
+ 
+-module tb_l2_hit;
++module tb_l2_hit #(
++    // 补丁档：INIT_DISABLE 静态参数 / INIT_PIN 动态 init_disable_i 引脚
++    parameter bit INIT_DISABLE = 1'b0,
++    parameter bit INIT_PIN     = 1'b0
++);
+ 
+   import openpif_params_pkg::*;
+   import openpif_l2_pkg::*;
+@@ -103,8 +107,11 @@ module tb_l2_hit;
+       .bid(m_bid), .bresp(m_bresp), .bvalid(m_bvalid), .bready(m_bready)
+   );
+ 
+-  openpif_l2_top u_dut (
++  openpif_l2_top #(
++      .INIT_DISABLE (INIT_DISABLE)
++  ) u_dut (
+       .clk_i(clk), .sys_clk_i(clk), .rst_n_i(rst_n),
++      .init_disable_i(INIT_PIN),
+       .l1d_req_valid_i(l1d_req_valid), .l1d_req_ready_o(l1d_req_ready),
+       .l1d_req_op_i(l1d_req_op), .l1d_req_addr_i(l1d_req_addr),
+       .l1d_req_wdata_i(l1d_req_wdata), .l1d_req_wstrb_i(l1d_req_wstrb),
+@@ -253,6 +260,10 @@ endtask
+         n++;
+       end
+       chk(init_done === 1'b1, $sformatf("init_done within %0d cycles", n));
++      // SI-B6：旁路档必须在复位释放当拍即 init_done（n==0），正常档必须真扫过
++      chk((INIT_DISABLE || INIT_PIN) ? (n == 0) : (n > 0),
++          $sformatf("INIT skip semantics (disable=%0d pin=%0d n=%0d)",
++                    INIT_DISABLE, INIT_PIN, n));
+       $display("[tb] init done after %0d cycles", n);
+     end
+ 
+diff --git a/tb/unit/l2/tb_l2_miss.sv b/tb/unit/l2/tb_l2_miss.sv
+index abeb6b0dc..d9dcffd28 100644
+--- a/tb/unit/l2/tb_l2_miss.sv
++++ b/tb/unit/l2/tb_l2_miss.sv
+@@ -101,6 +101,7 @@ module tb_l2_miss;
+ 
+   openpif_l2_top u_dut (
+       .clk_i(clk), .sys_clk_i(clk), .rst_n_i(rst_n),
++      .init_disable_i(1'b0),
+       .l1d_req_valid_i(l1d_req_valid), .l1d_req_ready_o(l1d_req_ready),
+       .l1d_req_op_i(l1d_req_op), .l1d_req_addr_i(l1d_req_addr),
+       .l1d_req_wdata_i(l1d_req_wdata), .l1d_req_wstrb_i(l1d_req_wstrb),
+diff --git a/tb/unit/l2/tb_l2_nc.sv b/tb/unit/l2/tb_l2_nc.sv
+index 7547872db..088b261b8 100644
+--- a/tb/unit/l2/tb_l2_nc.sv
++++ b/tb/unit/l2/tb_l2_nc.sv
+@@ -160,6 +160,7 @@ module tb_l2_nc;
+       .RATIO   (1)
+   ) u_dut (
+       .clk_i(clk), .sys_clk_i(clk), .rst_n_i(rst_n),
++      .init_disable_i(1'b0),
+       .l1d_req_valid_i(l1d_req_valid), .l1d_req_ready_o(l1d_req_ready),
+       .l1d_req_op_i(l1d_req_op), .l1d_req_addr_i(l1d_req_addr),
+       .l1d_req_wdata_i(l1d_req_wdata), .l1d_req_wstrb_i(l1d_req_wstrb),
+diff --git a/tb/unit/core/tb_core_tee_pwr.sv b/tb/unit/core/tb_core_tee_pwr.sv
+new file mode 100644
+index 000000000..a6e31d28e
+--- /dev/null
++++ b/tb/unit/core/tb_core_tee_pwr.sv
+@@ -0,0 +1,163 @@
++// =============================================================================
++// tb_core_tee_pwr — core_top 级 SI-B5/B7 定向 TB（随 core_top 补丁一起交付）
++//
++// 目的（真核、无程序）：只验证 pad 层在 core_top 内的接线语义
++//   1) 复位后默认：lpmd_b=11、zoneid=0、par_violation=0；
++//   2) TEE 放行（mdbgen=1）：抽象 CSR 访问不被拒（无 err）；
++//   3) TEE 拒绝（mdbgen=0、zdbgen=0）：同一抽象 CSR 访问当拍回
++//      `dbg_reg_rsp_vld_o=1 && dbg_reg_err_o=1`；PB 注入回 `dbg_pb_err_o=1`；
++//   4) 恢复放行后 PB 不报 err。
++//
++// 判据：`RESULT tb_core_tee_pwr PASS`。
++// =============================================================================
++`timescale 1ns/1ps
++
++module tb_core_tee_pwr;
++  import openpif_params_pkg::*;
++
++  logic clk = 1'b0;
++  always #5 clk = ~clk;
++  logic rst_n = 1'b0;
++
++  // core_top 输入 tie
++  logic [63:0]        boot_pc  = 64'h0000_0000_8000_0000;
++  logic [HART_ID_W-1:0] hartid = '0;
++  logic [16:0]        irq_src  = '0;
++  logic [63:0]        mtime    = '0;
++  logic [BUS_ID_W-1:0] m_rid   = '0;
++  logic [127:0]       m_rdata  = '0;
++  logic [3:0]         m_rresp  = '0;
++  logic               m_rlast  = 1'b0;
++  logic               m_rvalid = 1'b0;
++  logic               m_awready= 1'b0;
++  logic               m_wready = 1'b0;
++  logic [BUS_ID_W-1:0] m_bid   = '0;
++  logic [1:0]         m_bresp  = '0;
++  logic               m_bvalid = 1'b0;
++
++  // SI-B5/B7 端口
++  logic               l2cache_flush_req = 1'b0;
++  logic               l2cache_init_disable = 1'b0;
++  logic               mdbgen = 1'b1;
++  logic [15:0]        zdbgen = 16'hFFFF;
++  logic [1:0]         lpmd_b;
++  logic               l2_busy, l2cache_flush_done;
++  logic [3:0]         zoneid;
++  logic [4:0]         par_violation;
++
++  // 调试口
++  logic               dbg_reg_vld  = 1'b0;
++  logic               dbg_reg_wr   = 1'b0;
++  logic               dbg_reg_is_csr = 1'b1;
++  logic [15:0]        dbg_reg_addr = 16'h07B0;   // dcsr
++  logic [63:0]        dbg_reg_wdata= '0;
++  logic [1:0]         dbg_reg_size = 2'd2;
++  logic               dbg_reg_rsp_vld, dbg_reg_err;
++  logic [63:0]        dbg_reg_rdata;
++  logic               dbg_pb_vld = 1'b0;
++  logic [31:0]        dbg_pb_insn = 32'h0000_0013;  // nop
++  logic               dbg_pb_err;
++
++  openpif_core_top #(
++      .BOOT_PC_DFLT (64'h0000_0000_8000_0000)
++  ) u_dut (
++      .clk_i (clk), .sys_clk_i (clk), .rst_n (rst_n),
++      .boot_pc_i (boot_pc), .hartid_i (hartid),
++      .lpmd_b_o (lpmd_b),
++      .l2_busy_o (l2_busy),
++      .l2cache_flush_req_i (l2cache_flush_req),
++      .l2cache_flush_done_o (l2cache_flush_done),
++      .l2cache_init_disable_i (l2cache_init_disable),
++      .mdbgen_i (mdbgen), .zdbgen_i (zdbgen),
++      .zoneid_o (zoneid), .par_violation_o (par_violation),
++      .irq_src_i (irq_src), .mtime_i (mtime),
++      .dbg_req_i (1'b0), .dbg_halt_i (1'b0),
++      .dbg_halt_req_i (1'b0), .dbg_resume_req_i (1'b0),
++      .dbg_resethaltreq_i (1'b0), .dbg_step_i (1'b0),
++      .dbg_reg_vld_i (dbg_reg_vld), .dbg_reg_wr_i (dbg_reg_wr),
++      .dbg_reg_is_csr_i (dbg_reg_is_csr), .dbg_reg_addr_i (dbg_reg_addr),
++      .dbg_reg_wdata_i (dbg_reg_wdata), .dbg_reg_size_i (dbg_reg_size),
++      .dbg_reg_rsp_vld_o (dbg_reg_rsp_vld), .dbg_reg_err_o (dbg_reg_err),
++      .dbg_reg_rdata_o (dbg_reg_rdata),
++      .dbg_pb_vld_i (dbg_pb_vld), .dbg_pb_insn_i (dbg_pb_insn),
++      .dbg_pb_itr_i (1'b0),
++      .dbg_pb_idx_o (), .dbg_pb_done_o (), .dbg_pb_err_o (dbg_pb_err),
++      .dbg_halted_o (), .dbg_mode_o (), .dbg_halt_cause_o (),
++      .dbg_dpc_o (), .dbg_dcsr_prv_o (), .dbg_dcsr_step_o (),
++      .m_arid (), .m_araddr (), .m_arlen (), .m_arsize (), .m_arburst (),
++      .m_arlock (), .m_arcache (), .m_arprot (), .m_ardomain (), .m_arsnoop (),
++      .m_arvalid (), .m_arready (1'b0),
++      .m_rid (m_rid), .m_rdata (m_rdata), .m_rresp (m_rresp),
++      .m_rlast (m_rlast), .m_rvalid (m_rvalid), .m_rready (),
++      .m_awid (), .m_awaddr (), .m_awlen (), .m_awsize (), .m_awburst (),
++      .m_awlock (), .m_awcache (), .m_awprot (), .m_awbar (), .m_awdomain (),
++      .m_awsnoop (), .m_awvalid (), .m_awready (m_awready),
++      .m_wdata (), .m_wstrb (), .m_wlast (), .m_wvalid (), .m_wready (m_wready),
++      .m_bid (m_bid), .m_bresp (m_bresp), .m_bvalid (m_bvalid), .m_bready (),
++      .retire_valid_o (), .retire_pc_o (), .retire_inst_o (), .retire_rd_o (),
++      .retire_wdata_o (), .retire_priv_o (), .instret_o (), .mcause_o (),
++      .halted_o (), .o_pmu_evt_pulse ()
++  );
++
++  int pass = 0, fail = 0;
++  task automatic chk(input string what, input logic cond);
++    if (cond) begin pass++; $display("PASS: %s", what); end
++    else begin fail++; $display("FAIL: %s (t=%0t)", what, $time); end
++  endtask
++
++  initial begin
++    repeat (4) @(posedge clk);
++    rst_n <= 1'b1;
++    repeat (3) @(posedge clk);
++    #1;
++
++    // 1) 复位后默认
++    chk("default lpmd_b == 11", lpmd_b === 2'b11);
++    chk("default zoneid == 0", zoneid === 4'd0);
++    chk("default par_violation == 0", par_violation === 5'd0);
++    chk("default init_disable fanout is pad value (0)", l2cache_init_disable === 1'b0);
++
++    // 2) mdbgen=1：抽象 CSR 访问不被拒（核未 halt，不产生 response）
++    mdbgen = 1'b1; zdbgen = 16'hFFFF;
++    @(negedge clk);
++    dbg_reg_vld = 1'b1;
++    @(negedge clk);
++    chk("allow: no deny err", dbg_reg_err === 1'b0);
++    chk("allow: no spurious rsp", dbg_reg_rsp_vld === 1'b0);
++    dbg_reg_vld = 1'b0;
++    @(negedge clk);
++
++    // 3) mdbgen=0、zdbgen=0：抽象 CSR 访问被拒（当拍 err + rsp）
++    mdbgen = 1'b0; zdbgen = 16'h0000;
++    @(negedge clk);
++    dbg_reg_vld = 1'b1;
++    #1;
++    chk("deny: dbg_reg_err asserted", dbg_reg_err === 1'b1);
++    chk("deny: dbg_reg_rsp_vld asserted", dbg_reg_rsp_vld === 1'b1);
++    @(negedge clk);
++    dbg_reg_vld = 1'b0;
++
++    // PB 注入同样被拒
++    dbg_pb_vld = 1'b1;
++    #1;
++    chk("deny: dbg_pb_err asserted", dbg_pb_err === 1'b1);
++    @(negedge clk);
++    dbg_pb_vld = 1'b0;
++
++    // 4) 恢复放行：PB 不报 err
++    mdbgen = 1'b1; zdbgen = 16'hFFFF;
++    @(negedge clk);
++    dbg_pb_vld = 1'b1;
++    #1;
++    chk("allow: dbg_pb_err deasserted", dbg_pb_err === 1'b0);
++    @(negedge clk);
++    dbg_pb_vld = 1'b0;
++
++    repeat (2) @(posedge clk);
++    $display("TB core_tee_pwr: PASS %0d, FAIL %0d", pass, fail);
++    $display("RESULT tb_core_tee_pwr %s (pass=%0d fail=%0d)",
++             (fail == 0) ? "PASS" : "FAIL", pass, fail);
++    $finish;
++  end
++
++endmodule

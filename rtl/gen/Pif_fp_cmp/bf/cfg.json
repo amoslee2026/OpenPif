@@ -1,0 +1,22 @@
+{
+  "ip": "Pif_fp_cmp",
+  "module": "Pif_fp_cmp_7_8_1",
+  "params": {
+    "SIG_WIDTH": 7,
+    "EXP_WIDTH": 8,
+    "USE_DENORMALS": 1
+  },
+  "widths": {
+    "a": 16,
+    "b": 16,
+    "zctr": 1,
+    "aeqb": 1,
+    "altb": 1,
+    "agtb": 1,
+    "unordered": 1,
+    "z0": 16,
+    "z1": 16,
+    "status0": 8,
+    "status1": 8
+  }
+}
