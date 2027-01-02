@@ -1,0 +1,1 @@
+本用例自带退出协议（tohost=1 PASS / (1<<16)|2 FAIL，见 .S 头注释），signature 仅供失败诊断，不做 golden 对拍

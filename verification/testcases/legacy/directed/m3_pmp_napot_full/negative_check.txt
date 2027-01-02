@@ -1,0 +1,49 @@
+m3_pmp_napot_full 负向自检 —— 把 rtl/mmu/openpif_pmp.sv::f_hit 的「NAPOT 全 1」分支临时改回 f_hit = 1'b0
+(旧读法：保留编码、不匹配任何地址) 后重跑同一用例，必须 FAIL。
+
+改动（临时）：
+            if (!k_done) begin
+-             f_hit = 1'b1;
++             f_hit = 1'b0;   // 旧读法（保留编码、不匹配）
+            end else begin
+
+命令：bash utils/rtl_sim.sh --case m3_pmp_napot_full
+结果：rc=1，FAIL，signature MISMATCH。原因：mret 进 S 态后首条取指 (0x8000_0054, s_pos)
+不再命中 entry0(full-space NAPOT) → PMP 拒绝 → fail_m 记录 mcause=1（signature w15=0x1）
+并以 tohost=(0xEE<<16)|1 退出（FAILCODE 238 = 0xee）。
+
+---- 关键输出（完整日志：logs/sim/m3_pmp_napot_full/ 与本次 2>/dev/null 的 sim.log）----
+[sim] case=m3_pmp_napot_full  hex=<repo>/verification/testcases/directed/m3_pmp_napot_full/m3_pmp_napot_full.hex
+[sim] rtl files=38  log=<repo>/logs/sim/m3_pmp_napot_full/sim.log
+FAILCODE 238
+REASON tohost fail code
+RESULT m3_pmp_napot_full FAIL 473
+SIG 0000 00000000
+...
+SIG 0070 00000000
+SIG 0074 00000000
+SIG 0078 00000001
+SIG 007c 00000000
+[sim] RESULT m3_pmp_napot_full FAIL 473
+[sim] signature: MISMATCH (see <repo>/logs/sim/m3_pmp_napot_full/sig.diff)
+--- /dev/fd/63	2026-11-13 13:41:39.057918763 +0800
++++ /dev/fd/62	2026-11-13 13:41:39.057918763 +0800
+@@ -1,32 +1,32 @@
+-00a5a500
+ 00000000
+-55667788
+-11223344
+-cafef00d
+-deadbeef
+-fea5f00d
+ 00000000
+-00000001
+ 00000000
+-80000114
+ 00000000
+-55667788
+-11223344
+-00000007
+ 00000000
+-80080000
+[sim] FAIL m3_pmp_napot_full (rc=1 sig_ok=0)

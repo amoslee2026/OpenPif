@@ -1,0 +1,232 @@
+#!/usr/bin/env bash
+# =============================================================================
+# scripts/pd/pdflow — PD flow 统一 CLI（给 skill / agent / 人用）
+#
+#   usage:
+#     scripts/pd/pdflow project [show]                    当前项目模型（PD_PROJECT 等）
+#     scripts/pd/pdflow run <synth|fm|pr|afp|isf> [args…] 提交阶段任务（转发给现有 submit_*）
+#     scripts/pd/pdflow check <inputs|pr|signoff> [args…] 结果检查（不跑 EDA）
+#     scripts/pd/pdflow status [--json]                   各阶段进度/QoR/门闩一屏汇总
+#     scripts/pd/pdflow report <qor|wave> [args…]         报告汇总/对比
+#     scripts/pd/pdflow debug <log…>                      错误码诊断
+#     scripts/pd/pdflow tools                             各环节选用的工具（config/toolchain.sh）
+#     scripts/pd/pdflow where                             打印关键路径（本地/远端）
+#
+#   设计约定（AGENTS.md §7.1 / §7.2）：
+#     - 本 CLI 只做**编排与判读**，不实现算法；所有落地动作转发到 .omp/skills 下的脚本
+#     - 项目差异只来自 config/project.sh；环境与版本来自 config/eda_tools.sh；
+#       阈值与 signoff 目标来自 config/flow_params.sh
+#     - 输出面向 agent 可解析：默认人读，`--json` 给结构化（供 skill 判定）
+# =============================================================================
+set -uo pipefail
+
+HERE="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+REPO_ROOT="$(cd "$HERE/../.." && pwd)"
+CFG="$REPO_ROOT/config"
+# 用户/CI 显式 export 的 PR_* 旋钮先快照：flow_params.sh 会把缺省值映射成同名 PR_* 并
+# export，若不还原，project 的 pr/pr.env 里 `${PR_PLACE_PINS:-legacy}` 这类写法会被配置
+# 缺省反压（openpif-pmp-smoke 实测 PR_PLACE_PINS 永远等于缺省 1，legacy 永不生效）。
+# 优先级：显式环境变量 > config 缺省 > project pr.env（pr.env 由 submit_pr.sh 后 source）。
+_pd_user_pr_env="$(env | sed -n '/^PR_[A-Za-z0-9_]*=/p')"
+# shellcheck disable=SC1091
+source "$CFG/eda_tools.sh" || { echo "[error] 缺 config/eda_tools.sh" >&2; exit 1; }
+# shellcheck disable=SC1091
+source "$CFG/project.sh" || { echo "[error] 缺 config/project.sh" >&2; exit 1; }
+# shellcheck disable=SC1091
+source "$CFG/flow_params.sh" || { echo "[error] 缺 config/flow_params.sh" >&2; exit 1; }
+# config 派生的 PR_* 取消 export 属性：本 CLI 自身判读仍可用，但不再下传给子脚本，
+# 否则子脚本（submit_pr.sh → pr.env）无法区分"用户显式值"和"配置缺省"，pr.env 的
+# `${PR_PLACE_PINS:-legacy}` 永远拿到配置缺省。子脚本各自 source config 重新派生。
+for _pd_k in $(env | sed -n '/^PR_[A-Za-z0-9_]*=/s/=.*//p'); do
+    grep -q "^$_pd_k=" <<< "$_pd_user_pr_env" || export -n "$_pd_k"
+done
+# 还原调用方显式值（保持 export，优先级最高）
+while IFS= read -r _pd_kv; do
+    [[ -n "$_pd_kv" ]] || continue
+    export "${_pd_kv%%=*}=${_pd_kv#*=}"
+done <<< "$_pd_user_pr_env"
+unset _pd_kv _pd_k _pd_user_pr_env
+
+PD_FLOW_LOCAL="$REPO_ROOT/$PD_FLOW_REL"
+PR_DIR="$PD_FLOW_LOCAL/pr"
+HOST_SSH="${HOST:-${EDA_REMOTE_HOST:-${EDA_NODE:-远端节点}}}"
+SYN_DIR="$PD_FLOW_LOCAL/dc"
+SKILLS="$REPO_ROOT/.omp/skills"
+
+die() { echo "[error] $*" >&2; exit 1; }
+need() { [[ -e "$1" ]] || die "缺 $1（项目 $PD_PROJECT 未初始化？用 pdflow where 检查）"; }
+
+cmd_project() {
+    printf '%-16s %s\n' \
+        PD_PROJECT "$PD_PROJECT" \
+        PD_PROJECT_ROOT "$PD_PROJECT_ROOT" \
+        PD_FLOW_SUBDIR "$PD_FLOW_SUBDIR" \
+        PD_RTL_SUBDIR "$PD_RTL_SUBDIR" \
+        PD_FLOW_REL "$PD_FLOW_REL" \
+        PD_FLOW_LOCAL "$PD_FLOW_LOCAL" \
+        REMOTE_ROOT "$REMOTE_ROOT" \
+        REMOTE_HOST "$EDA_REMOTE_HOST"
+}
+
+cmd_where() {
+    printf '%-22s %s\n' \
+        "repo" "$REPO_ROOT" \
+        "project flow (local)" "$PD_FLOW_LOCAL" \
+        "project flow (remote)" "$REMOTE_ROOT/$PD_PROJECT_ROOT/<wave>/<track>" \
+        "synth dir" "$SYN_DIR" \
+        "pr dir" "$PR_DIR" \
+        "skills" "$SKILLS" \
+        "config" "$CFG"
+}
+
+cmd_run() {
+    local task="${1:-}"; shift || true
+    # @spec-why designs/openpif 是**非交付沙箱**（历史 SMIC/pdflow 工作区副本）：它的 PD_TOP
+    #   默认 `openpif_core` 在 rtl/ 里不存在（只有 openpif_core_top / openpif_cluster），
+    #   约束 designs/openpif/constraints/*.sdc 是 1 GHz 旧端口（i_imem_*/vclk），
+    #   filelist 快照还停在 187 条（生成器现在是 274 条）。
+    #   ⇒ 从这里发 DC/PR 得到的东西不能当交付物（AGENTS.md 的"单一事实源"也指向
+    #   designs/sdc/openpif_core_signoff_0p4.sdc + utils/synth/* 这条链）。
+    #   要跑沙箱做实验必须显式 PD_SANDBOX_OK=1，否则一律拒绝，避免同名的
+    #   `openpif.*` 产物被下游当成全核网表。
+    if [[ "${PD_SANDBOX:-1}" == 1 && "${PD_SANDBOX_OK:-0}" != 1 ]]; then
+        die "designs/openpif 是非交付沙箱（PD_TOP=${PD_TOP:-?} 无对应 RTL、约束为 1 GHz 旧端口、filelist 过期）。交付链路请用 utils/synth/synth_flow.sh（blocks/top/incremental）或 utils/dc_synth.sh；确要跑沙箱实验请显式 PD_SANDBOX_OK=1。"
+    fi
+    case "$task" in
+        synth|dc) bash "$SKILLS/rtl2syn-dc/scripts/submit_dc.sh" "$@" ;;
+        fm)       bash "$SKILLS/rtl2syn-dc/scripts/submit_fm.sh" "$@" ;;
+        isf)      bash "$SKILLS/rtl2syn-dc/scripts/submit_isf.sh" "$@" ;;
+        pr)       bash "$SKILLS/syn2pr-invs/scripts/submit_pr.sh" "$@" ;;
+        afp)      need "$PD_FLOW_LOCAL/afp/run_afp.sh"; bash "$PD_FLOW_LOCAL/afp/run_afp.sh" "$@" ;;
+        *) die "run 只支持 synth|fm|isf|pr|afp（收到：${task:-<空>}）" ;;
+    esac
+}
+
+cmd_check() {
+    local what="${1:-}"; shift || true
+    case "$what" in
+        inputs)  bash "$SKILLS/rtl2syn-dc/scripts/check_inputs.sh" "$@" ;;
+        pr)      bash "$SKILLS/syn2pr-invs/scripts/check_pr_inputs.sh" "$@" ;;
+        signoff) bash "$SKILLS/syn2pr-invs/scripts/check_signoff.sh" --work "${1:-$PR_DIR}" "${@:2}" ;;
+        *) die "check 只支持 inputs|pr|signoff（收到：${what:-<空>}）" ;;
+    esac
+}
+
+cmd_report() {
+    local what="${1:-}"; shift || true
+    case "$what" in
+        qor)  bash "$SKILLS/syn2pr-invs/scripts/collect_pr_qor.sh" "$@" ;;
+        wave) bash "$SKILLS/syn2pr-invs/scripts/compare_waves.sh" "$@" ;;
+        dc)   bash "$SKILLS/rtl2syn-dc/scripts/report_qor.sh" "$@" ;;
+        *) die "report 只支持 qor|wave|dc（收到：${what:-<空>}）" ;;
+    esac
+}
+
+cmd_debug() {
+    [[ $# -gt 0 ]] || die "用法: pdflow debug <log…>"
+    bash "$SKILLS/syn2pr-invs/scripts/diagnose_errors.sh" "$@"
+}
+
+# ---- status：agent 的"子任务完成后检查"入口 ----
+# @spec-why 缺省读**远端**工作区：PR/DC 的 `.flag` 与 rpt/qor.tsv 只存在于
+#   $REMOTE_ROOT/$PD_PROJECT_ROOT/<wave>/<track>/（本地 PR 目录多半没有 flag），
+#   只看本地会把"远端已跑完"报成全 "-"（2026-11-10 实测：init job 完成后本地 status 仍全空）。
+#   `--local` 保留原语义（读仓内 flow 目录）。
+cmd_status() {
+    local json=0 local_only=0
+    for a in "$@"; do
+        case "$a" in
+            --json) json=1 ;;
+            --local) local_only=1 ;;
+        esac
+    done
+    local stages=(init fp place cts route postroute dataout)
+    local st=() flag=() wns=()
+
+    # 数据来源：远端快照（缺省）或本地仓内目录（--local）
+    local FLAGS="" QOR=""
+    if [[ $local_only -eq 1 ]]; then
+        local f
+        for f in "$PR_DIR"/.flag/*; do [[ -e "$f" ]] && FLAGS+="$(basename "$f")"$'\n'; done
+        [[ -f "$PR_DIR/rpt/qor.tsv" ]] && QOR="$(cat "$PR_DIR/rpt/qor.tsv")"
+    else
+        local wd="$REMOTE_ROOT/$PD_PROJECT_ROOT/${PR_WAVE:-w1}/${PR_TRACK:-default}/$PD_FLOW_REL/pr"
+        # 远端 shell 展开 ~；pr 目录不存在时 ssh 返回非零，按"无数据"处理
+        local snap
+        snap=$(ssh -o ConnectTimeout=15 "$HOST_SSH" "env -C $wd sh -c 'for f in .flag/*; do [ -e \"\$f\" ] && basename \"\$f\"; done; echo __QOR__; cat rpt/qor.tsv 2>/dev/null'" 2>/dev/null) || snap=""
+        FLAGS="$(printf '%s\n' "$snap" | awk '/^__QOR__$/{exit} {print}')"
+        QOR="$(printf '%s\n' "$snap" | awk 'f{print} /^__QOR__$/{f=1}')"
+    fi
+
+    local s w
+    for s in "${stages[@]}"; do
+        if printf '%s\n' "$FLAGS" | grep -qx "$s"; then flag+=("1"); else flag+=("0"); fi
+        w="-"
+        [[ -n "$QOR" ]] && w=$(printf '%s\n' "$QOR" | awk -F'\t' -v s="$s" '$1==s && $2=="setup"{v=$3} END{print (v==""?"-":v)}')
+        st+=("$s"); wns+=("$w")
+    done
+
+    # @spec-why PR 实际吃的是 design_setup.tcl 解析出的 NETLIST（PR_NETLIST > pr/datain/<design>.syn.v >
+    #   netlist/synth/<design>.vg），旧实现只查 dc/netlist/<design>.syn.v，导致 `status.synth_netlist`
+    #   恒为 no（2026-11-13 实测：init 已 PASS 仍报 no）。这里按同一优先级列候选，命中即 yes 并回显路径+sha。
+    local syn="no" npath="" nsha=""
+    # 本地优先（submit_pr 推的就是 datain/<design>.syn.v）；只有本地全无且非 --local 探测时才 ssh 远端
+    local -a _lcand=("$PR_DIR/datain/$PD_PROJECT.syn.v" "$PD_FLOW_LOCAL/netlist/synth/$PD_PROJECT.vg")
+    [[ -n "${PR_NETLIST:-}" ]] && _lcand+=("$PR_NETLIST")
+    for c in "${_lcand[@]}"; do
+        [[ -f "$c" ]] || continue
+        syn="yes"; npath="$c"; nsha=$(sha256sum "$c" | awk '{print $1}'); break
+    done
+    if [[ "$syn" != "yes" && $local_only -ne 1 ]]; then
+        local rp got
+        for c in "${_lcand[@]:0:2}"; do
+            case "$c" in
+              "$PD_FLOW_LOCAL"/*) rp="$REMOTE_ROOT/$PD_PROJECT_ROOT/${PR_WAVE:-w1}/${PR_TRACK:-default}/$PD_FLOW_REL/pr/datain/${c##*/}" ;;
+              *) rp="$c" ;;
+            esac
+            # 远端路径以 ~ 开头时不能加引号，否则 test -f 不展开
+            got=$(ssh -o ConnectTimeout=10 "$HOST_SSH" "test -f $rp && sha256sum $rp | awk '{print \$1}'" 2>/dev/null)
+            if [[ -n "$got" ]]; then syn="yes"; npath="$rp"; nsha="$got"; break; fi
+        done
+    fi
+    local so="未判"
+    if [[ $local_only -eq 1 ]]; then
+        [[ -f "$PR_DIR/rpt/signoff.txt" ]] && so=$(awk '/^RESULT:/{print $2}' "$PR_DIR/rpt/signoff.txt" | tail -1)
+    else
+        so=$(ssh -o ConnectTimeout=15 "$HOST_SSH" "cat $REMOTE_ROOT/$PD_PROJECT_ROOT/${PR_WAVE:-w1}/${PR_TRACK:-default}/$PD_FLOW_REL/pr/rpt/signoff.txt 2>/dev/null | awk '/^RESULT:/{print \$2}' | tail -1" 2>/dev/null)
+        [[ -z "$so" ]] && so="未判"
+    fi
+
+    if [[ $json == 1 ]]; then
+        printf '{"project":"%s","synth_netlist":"%s","netlist_path":"%s","netlist_sha256":"%s","signoff":"%s","stages":[' "$PD_PROJECT" "$syn" "$npath" "$nsha" "$so"
+        local i sep=""
+        for i in "${!st[@]}"; do
+            printf '%s{"stage":"%s","done":%s,"setup_wns":%s}' "$sep" "${st[$i]}" \
+                "$([[ ${flag[$i]} == 1 ]] && echo true || echo false)" \
+                "$([[ ${wns[$i]} == "-" ]] && echo null || echo "${wns[$i]}")"
+            sep=","
+        done
+        printf ']}\n'
+        return 0
+    fi
+
+    printf 'project: %s    syn netlist: %s    signoff: %s\n' "$PD_PROJECT" "$syn" "$so"
+    printf '%-12s %-6s %s\n' "stage" "flag" "setup WNS"
+    for i in "${!st[@]}"; do
+        printf '%-12s %-6s %s\n' "${st[$i]}" "$([[ ${flag[$i]} == 1 ]] && echo OK || echo -)" "${wns[$i]}"
+    done
+}
+
+case "${1:-}" in
+    project) shift; cmd_project "$@" ;;
+    where)   shift; cmd_where ;;
+    run)     shift; cmd_run "$@" ;;
+    check)   shift; cmd_check "$@" ;;
+    report)  shift; cmd_report "$@" ;;
+    debug)   shift; cmd_debug "$@" ;;
+    status)  shift; cmd_status "$@" ;;
+    tools)   shift; source "$CFG/toolchain.sh" || exit 1
+             printf '%-12s %-14s %-28s %-11s %s\n' stage bin module ready choice; pdtool_table ;;
+    ""|-h|--help) sed -n '2,20p' "$0" ;;
+    *) die "未知子命令：$1（try pdflow --help）" ;;
+esac

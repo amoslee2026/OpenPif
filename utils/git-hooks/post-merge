@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# git post-merge hook（由 utils/install_git_hooks.sh 安装到 .git/hooks/post-merge）
+# 作用：任何 `git merge` 成功后，自动收尾「已合入 main 的 worktree/分支」。
+# 已合入的 wt 应该自动删除。
+set -uo pipefail
+ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+[ -x "$ROOT/utils/exp_branch_cleanup.sh" ] || exit 0
+# 只在 main 上做（合并进 main 才有意义）
+[ "$(git -C "$ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null)" = "main" ] || exit 0
+bash "$ROOT/utils/exp_branch_cleanup.sh" --sweep-merged || true

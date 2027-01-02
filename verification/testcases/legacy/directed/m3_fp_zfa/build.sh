@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# m3_fp_zfa 构建脚本：.S → ELF → 32-bit hex（供 Verilator/VCS harness 装载）。
+#
+# 与其它 directed 用例的唯一差别：**不跑 ISS 生成 golden**。
+# 理由：ISS（models/iss/internal/cpu/exec_rv64f.go）没有 Zfa 执行器，未注册的指令会让
+# ISS 以 `unimplemented: fli.s` 致命退出；FLI/FROUND 的规范值按
+# Sail 模型 zfa_insts.sail + Spike 的 fli_*.h（均为外部参考语料，未随仓分发）手工推导后写进
+# expected.txt（推导表见 m3_fp_zfa.S 文件头与 README §2），ISS 不参与本用例。
+#
+# 用法：./build.sh
+#
+# 工具链解析顺序：$RISCV_PREFIX → PATH 中的 riscv64-unknown-elf-*。
+set -euo pipefail
+
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+name="m3_fp_zfa"
+elf="$here/$name.elf"
+bin="$here/$name.bin"
+hex="$here/$name.hex"
+sig="$here/expected.txt"
+src="$here/$name.S"
+
+find_prefix() {
+    if [[ -n "${RISCV_PREFIX:-}" ]]; then
+        echo "$RISCV_PREFIX"
+        return
+    fi
+    if command -v riscv64-unknown-elf-gcc >/dev/null 2>&1; then
+        echo "riscv64-unknown-elf-"
+        return
+    fi
+    echo ""
+}
+
+prefix="$(find_prefix)"
+if [[ -z "$prefix" ]]; then
+    echo "error: 未找到 riscv64-unknown-elf 工具链；可设置 RISCV_PREFIX 后重跑本脚本。" >&2
+    exit 1
+fi
+
+# 部分自建工具链依赖自带的兼容库（如 mpfr），存在则并入 LD_LIBRARY_PATH
+compat_lib="$(dirname "$prefix")/../../compat/mpfr-4.2.1/lib"
+if [[ ! -d "$compat_lib" ]]; then
+    compat_lib="$(dirname "$prefix")/../compat/mpfr-4.2.1/lib"
+fi
+if [[ -d "$compat_lib" ]]; then
+    export LD_LIBRARY_PATH="$compat_lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
+
+assemble() {
+    "${prefix}gcc" -march=rv64if_zfh_zicsr -mabi=lp64 -nostdlib -mno-relax -Wl,--no-relax \
+        -T "$here/link.ld" -o "$elf" "$src"
+}
+
+gen_hex() {
+    "${prefix}objcopy" -O binary "$elf" "$bin"
+    python3 - "$bin" "$hex" <<'PY'
+import sys
+data = open(sys.argv[1], "rb").read()
+if len(data) % 4:
+    data += b"\0" * (4 - len(data) % 4)
+out = ["@80000000"]
+for i in range(0, len(data), 4):
+    out.append("%08x" % int.from_bytes(data[i:i + 4], "little"))
+open(sys.argv[2], "w").write("\n".join(out) + "\n")
+PY
+}
+
+assemble
+gen_hex
+
+if [[ ! -s "$sig" ]]; then
+    echo "error: 缺少手工 golden $sig（本用例的 ISS 不实现 Zfa，golden 不能自动生成）" >&2
+    exit 1
+fi
+echo "built $hex（golden：$sig，手工推导；ISS 不参与）"

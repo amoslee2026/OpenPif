@@ -1,0 +1,12 @@
+{
+  "ip": "Pif_lsd",
+  "module": "Pif_lsd_63",
+  "params": {
+    "A_WIDTH": 63
+  },
+  "widths": {
+    "a": 63,
+    "enc": 6,
+    "dec": 63
+  }
+}

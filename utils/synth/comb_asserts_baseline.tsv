@@ -1,0 +1,23 @@
+lsu/openpif_sq.sv	328	HIGH	cam_valid_o	comb@305	all_e	comb@211	cam_valid_o[i] && all_e[i].fault
+exec/mdu/openpif_mdu_top.sv	141	MEDIUM	mul_wb	?	div_wb	?	mul_wb.valid && div_wb.valid
+exec/openpif_exec_top.sv	817	MEDIUM	int_wr_addr	comb@683	port_has_uop	?	!$isunknown(int_wr_addr[g]) || !port_has_uop(g)
+bpu/openpif_bpu_top.sv	1496	LOW	i_f1_pc	input	CONST	const	i_f1_valid && (i_f1_pc[5:0] != 6'd0)
+core/openpif_core_top.sv	5219	LOW	boot_pc_eff	assign@231	CONST	const	boot_pc_eff[0] == 1'b0
+core/openpif_core_top.sv	5221	LOW	boot_pc_eff	assign@231	CONST	const	boot_pc_eff[63:VA_W] == '0
+exec/mdu/openpif_mdu_top.sv	146	LOW	issue_valid_i	input	issue_op_i	input	issue_valid_i && $isunknown(issue_op_i)
+exec/mdu/openpif_mul.sv	455	LOW	e2_valid_q	ff@328	e2_op_q	ff@328	e2_valid_q && !$isunknown(e2_op_q)
+exec/openpif_alu.sv	332	LOW	-	-	-	-	(unconditional $error)
+exec/openpif_exec_top.sv	373	LOW	rst_n_i	input	br_valid_i	input	rst_n_i && br_valid_i[1]
+exec/openpif_exec_top.sv	815	LOW	int_wr_addr	comb@683	CONST	const	!int_wr_en[g] || (int_wr_addr[g] != '0)
+exec/openpif_exec_top.sv	933	LOW	mdu_wb_i	input	CONST	const	mdu_wb_valid_i && mdu_wb_i.valid && (mdu_wb_i.is_fp || mdu_wb_i.fflags != 5'd0 || mdu_wb_i.exception || mdu_wb_i.exc_cause != EXC_NONE)
+exec/openpif_exec_top.sv	939	LOW	lsu_wb_i	input	CONST	const	lsu_wb_valid_i && lsu_wb_i.valid && (lsu_wb_i.is_fp || lsu_wb_i.fflags != 5'd0 || (lsu_wb_i.exc_cause != EXC_NONE && !lsu_wb_i.exception))
+exec/openpif_prf.sv	121	LOW	wr_en_i	input	CONST	const	!$isunknown(wr_addr_i[w]) || (wr_en_i[w] !== 1'b1)
+frontend/openpif_fe_bmap.sv	80	LOW	start_off	input	CONST	const	start_off[0] == 1'b0
+frontend/openpif_fe_emit.sv	293	LOW	p_valid	comb@275	p_valid	comb@275	!p_valid[i] && p_valid[i+1]
+lsu/openpif_lsu.sv	3693	LOW	amo_q_v	ff@3251	amo_q_op	ff@3251	amo_q_v && amo_q_op.fault
+rename/openpif_rename_top.sv	754	LOW	nd	?	FREE_PORTS	param	rst_n && (nd > FREE_PORTS)
+vector/openpif_vec_alu.sv	71	LOW	y	comb@31	CONST	const	o_mask_vld && (y != '0)
+vector/openpif_vec_alu.sv	73	LOW	o_mask	comb@31	CONST	const	!o_mask_vld && (o_mask != '0)
+vector/openpif_vregfile.sv	64	LOW	i_rd_addr	input	VREG_N	param	int'(i_rd_addr[p]) < VREG_N
+vector/openpif_vregfile.sv	68	LOW	i_wr_addr	input	VREG_N	param	int'(i_wr_addr) < VREG_N
+vector/openpif_vregfile.sv	72	LOW	i_wr_mask	?		?	|i_wr_mask

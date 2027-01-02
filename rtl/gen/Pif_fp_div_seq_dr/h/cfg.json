@@ -1,0 +1,29 @@
+{
+  "ip": "Pif_fp_div_seq_dr",
+  "module": "Pif_fp_div_seq_dr_10_5_1_7_0_1_1_0_0",
+  "params": {
+    "SIG_WIDTH": 10,
+    "EXP_WIDTH": 5,
+    "USE_DENORMALS": 1,
+    "CYCLES_PER_OP": 7,
+    "RST_MODE": 0,
+    "IN_REG": 1,
+    "OUT_REG": 1,
+    "INTERNAL_REG": 0,
+    "NAN_BEHAVIOR": 0,
+    "PRE_REG": 1,
+    "OUT_PRE": 1
+  },
+  "widths": {
+    "clk": 1,
+    "rst_n": 1,
+    "enable": 1,
+    "start": 1,
+    "a": 16,
+    "b": 16,
+    "rnd_mode": 2,
+    "z": 16,
+    "status": 8,
+    "ready": 1
+  }
+}

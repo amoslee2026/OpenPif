@@ -1,0 +1,151 @@
+<mxfile host="app.diagrams.net" agent="OPENPIF-asbuilt" version="24.7.5">
+  <diagram id="openpif-arch-asbuilt" name="OPENPIF 架构（as-built 2026-12-02）">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="826" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="OPENPIF 14 级 6-wide 乱序核 —— as-built 2026-12-02（I-274 + I-593/594/595 + mac-wake G3 + rvv-p2a 集成后）" style="text;html=1;fontSize=16;fontStyle=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="10" width="900" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="fe" value="Frontend（F1–F4，64 B/拍）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="580" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="pcgen" value="PCGen + FTB/uBTB" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="60" y="100" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="bpu" value="BPU：BTB + TAGE(4 表)&#10;+ ITTAGE + RAS(32)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="60" y="190" width="170" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="l1i" value="L1I 64KB 8-way + ITLB" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="270" y="100" width="160" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="l1iinval" value="CMO l1i_inval：I$ 整表/单行失效&#10;（th.icache.iall/ialls/ipa/iva）&#10;I-593" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="270" y="185" width="200" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="ibuf" value="Instruction Buffer&#10;（48 inst / 72 uop）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="460" y="100" width="140" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="dec" value="Decode 6-wide（D1–D2）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="460" y="190" width="140" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="be" value="Out-of-order Backend（R1–W1，6-wide）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="40" y="300" width="580" height="290" as="geometry" />
+        </mxCell>
+        <mxCell id="ren" value="Rename 6-wide&#10;RAT / Freelist" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="60" y="340" width="140" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="dis" value="Dispatch&#10;+ ROB 256" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="60" y="430" width="140" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="iq" value="Int IQ 128 / FP IQ 40 / Mem IQ 96&#10;（Vdot 14 条译码骨架，默认非法）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="240" y="335" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="ex" value="EX：ALU×3 / MUL-DIV（MAC 早唤醒 w4，G3）&#10;/ FPU / AGU" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="240" y="430" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="exsys" value="CMO EX_SYS：fencei/CMO 序列化&#10;（fencei_op_q + icmo + l2cmo）&#10;I-593/594/595" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="240" y="520" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="wb" value="PRF int 288 / fp 160&#10;+ Writeback 8 口" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="460" y="430" width="140" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ret" value="Retire 6-wide&#10;精确异常 / CSR 提交" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="460" y="340" width="140" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="mem" value="Memory（L1D→L2→CIU/ACE）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;verticalAlign=top;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="650" y="300" width="480" height="290" as="geometry" />
+        </mxCell>
+        <mxCell id="agu" value="AGU×2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="670" y="340" width="90" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="l1d" value="L1D 64KB 8-way + DTLB&#10;+ MSHR 16（非阻塞）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="670" y="410" width="190" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="l1dcmo" value="CMO l1d_inval_all：call/ciall/iall 整表&#10;+ l1d_cmo_line：cpa/ipa/cva/iva 单行&#10;I-594/595" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="670" y="490" width="220" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="l2" value="L2 1MB 16-way&#10;+ whole-CMO scan（逐组让位）&#10;I-594" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="920" y="410" width="180" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="ciu" value="CIU / ACE Master&#10;L2_CIU_SELF_CMO(_ALL)&#10;I-594/595" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="920" y="510" width="180" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="csr" value="CSR / Trap / PMP 16&#10;/ PMU / Debug(DM+DTM tclk)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="650" y="60" width="220" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="vu" value="VU（RVV 1.0，M4 进行中）&#10;vec_top P2b 切片 2a + vdot 译码骨架&#10;ENABLE_RVV=0 ⇒ misa.V=0 全判非法" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="650" y="150" width="250" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="pf" value="Stride Prefetch ×8" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="920" y="340" width="140" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="pcgen" target="l1i">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="l1i" target="ibuf">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="ibuf" target="dec">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;" edge="1" parent="1" source="bpu" target="pcgen">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="dec" target="ren">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="ren" target="dis">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="dis" target="iq">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="iq" target="ex">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="ex" target="wb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="wb" target="ret">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="ex" target="agu">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="agu" target="l1d">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="l1d" target="l2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="l2" target="ciu">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;" edge="1" parent="1" source="l1d" target="pf">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e16" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#d79b00;strokeWidth=2;" edge="1" parent="1" source="exsys" target="l1iinval">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e16l" value="icmo req/done" style="text;html=1;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="455" y="230" width="110" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="e17" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#d79b00;strokeWidth=2;" edge="1" parent="1" source="exsys" target="l1dcmo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e17l" value="l1d cacheop" style="text;html=1;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="460" y="530" width="110" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="e18" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#d79b00;strokeWidth=2;" edge="1" parent="1" source="exsys" target="ciu">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e18l" value="L2_CIU_SELF_CMO(_ALL)&#10;（子操作 clean/flush/inval）" style="text;html=1;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="640" y="560" width="200" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="e19" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;" edge="1" parent="1" source="ret" target="csr">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

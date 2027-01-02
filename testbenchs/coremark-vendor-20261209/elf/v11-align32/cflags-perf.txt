@@ -1,0 +1,12 @@
+mode=perf
+iters=10
+seed_def=-DPERFORMANCE_RUN=1
+arch=-march=rv64gc_zba_zbb_zbc_zbs_zicsr_zifencei -mabi=lp64d -mcmodel=medany
+opt=-O3 -static -funroll-all-loops -finline-limit=500 -fgcse-sm -fno-schedule-insns --param max-rtl-if-conversion-unpredictable-cost=100 -msignedness-cmpiv -fno-code-hoisting -mno-thread-jumps1 -mno-iv-adjust-addr-cost -mno-expand-split-imm -mtune=c920 -falign-functions=32 -falign-loops=64
+cflags=-march=rv64gc_zba_zbb_zbc_zbs_zicsr_zifencei -mabi=lp64d -mcmodel=medany -O3 -static -funroll-all-loops -finline-limit=500 -fgcse-sm -fno-schedule-insns --param max-rtl-if-conversion-unpredictable-cost=100 -msignedness-cmpiv -fno-code-hoisting -mno-thread-jumps1 -mno-iv-adjust-addr-cost -mno-expand-split-imm -mtune=c920 -falign-functions=32 -falign-loops=64 -ffreestanding -fno-common -fno-builtin  -nostdlib -nostartfiles -ffunction-sections -fdata-sections  -DITERATIONS=10 -DPERFORMANCE_RUN=1 -DTOTAL_DATA_SIZE=2000  -DHAS_FLOAT=0 -DHAS_TIME_H=0 -DUSE_CLOCK=0 -DHAS_STDIO=0 -DHAS_PRINTF=0  -DMAIN_HAS_NOARGC=1 -DMAIN_HAS_NORETURN=0 -DMEM_METHOD=0 -DSEED_METHOD=2   -I$HOME/thead/<EDA_PROJ_DIR>/models/model_v2/cmd/coremark/port -I$HOME/thead/<EDA_PROJ_DIR>/testbenchs/coremark-vendor-20261209/src -DFLAGS_STR="rv64imac -O3 -static -funroll-all-loops -finline-limit=500 -fgcse-sm -fno-schedule-insns --param max-rtl-if-conversion-unpredictable-cost=100 -msignedness-cmpiv -fno-code-hoisting -mno-thread-jumps1 -mno-iv-adjust-addr-cost -mno-expand-split-imm -mtune=c920 -falign-functions=32 -falign-loops=64"
+gcc=riscv64-unknown-elf-gcc (Xuantie-900 elf newlib gcc Toolchain V2.8.1 B-20240115) 10.4.0
+gcc_path=$HOME/thead/refs_tools/tools/toolchain/Xuantie-900-gcc-elf-newlib-x86_64-V2.8.1/bin/riscv64-unknown-elf-gcc
+source_pin=9d07b05523c16754a214a40224018a4ee908e091
+elf=coremark-perf-i10.elf
+sha256=41840be107ed5e01b54e04022d12675db071f41149b147f3896ddf7b2b9aaf15
+size_bytes=30928

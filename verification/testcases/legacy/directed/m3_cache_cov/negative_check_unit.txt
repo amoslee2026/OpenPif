@@ -1,0 +1,59 @@
+# 单元测试的负向自检（2026-11-13）
+
+目的：证明 `verification/tb/unit/tb_openpif_l1d.sv`（T15–T19）与 `verification/tb/unit/tb_openpif_l1i.sv`
+（T7–T9）新增的断言**会失败**，不是恒真断言。
+
+做法：把 `rtl/cache/*.sv` 复制到 `/tmp/mut/cache/`（**不改仓库内 RTL**），做定向
+变异后编译并跑单元 TB：
+
+```bash
+mkdir -p /tmp/mut/cache /tmp/mut/obj
+cp rtl/cache/openpif_l1d.sv rtl/cache/openpif_l1i.sv /tmp/mut/cache/
+# 变异见下表；每次变异后：
+verilator --binary --timing --top-module tb_openpif_l1d --Mdir /tmp/mut/obj/l1d \
+  -j 8 --Wno-fatal --Wno-MULTITOP --Wno-DECLFILENAME --Wno-WIDTH \
+  -Irtl/common rtl/common/*.sv /tmp/mut/cache/*.sv verification/tb/unit/tb_openpif_l1d.sv
+/tmp/mut/obj/l1d/Vtb_openpif_l1d
+```
+
+## 变异 1 —— `openpif_l1d.sv`：总线 AW 地址不再加 beat 偏移
+
+```diff
+-  assign l1d_bus_aw_addr = (bp_pa[bs_bp] & ~{{(PA_W-4){1'b0}}, 4'hF}) +
+-                           {{(PA_W-6){1'b0}}, bs_beat, 4'b0};
++  assign l1d_bus_aw_addr = (bp_pa[bs_bp] & ~{{(PA_W-4){1'b0}}, 4'hF});
+```
+
+结果（T15 只应命中这一条）：
+
+```
+FAIL @7490000: T15c beat1 AW address = base + 16
+RESULT FAIL: tb_openpif_l1d (1 errors)
+```
+
+结论：T15c 的「第二拍地址 = base + 16」断言可失败；同一轮无其它断言被误触发
+（说明断言之间不耦合）。
+
+## 变异 2 —— `openpif_l1i.sv`：校验错不再阻挡命中
+
+```diff
+       cmp_hit_v[w]     = p0_way_en[w] && vld_q[w][p0_idx] &&
+-                         cmp_tag_match[w] && !cmp_err_v[w];
++                         cmp_tag_match[w];
+```
+
+结果（T9 两条断言同时失败：tag 与 data parity 都不再产生 miss/refill）：
+
+```
+FAIL @7740000: T9 tag parity error forces a miss (line re-fetched)
+FAIL @7980000: T9 data parity error is reported and forces a refill
+RESULT FAIL: tb_openpif_l1i (2 errors)
+```
+
+结论：T9 依赖「parity 错 → 该行按 miss 处理」，变异后立即失败。
+
+## 备注
+
+- 两次变异只改 `/tmp/mut/cache/` 下的副本；仓库内 `rtl/**` 未改动。
+- 变异后除目标断言外没有别的用例失败（L1D 1 error / L1I 2 errors），说明新增断言
+  与既有 T1–T14 / T1–T6 不互相污染。

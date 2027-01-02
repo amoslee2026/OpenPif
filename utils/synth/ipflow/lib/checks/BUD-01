@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# BUD-01 — 预算:summary 预算使用率 <= 100%(总墙钟不超分片)
+set -u
+[ -n "${OUT:-}" ] || OUT=.
+f="$OUT/summary.json"
+[ -s "$f" ] || { echo "FAIL: no summary.json"; exit 1; }
+python3 - "$f" <<PY
+import json, sys
+s = json.load(open(sys.argv[1]))
+b = s.get("budget") or {}
+used = b.get("used_min") or 0
+alloc = b.get("total_min") or 0
+if not alloc:
+    print("PASS: 无预算记录(按未分片运行)")
+    sys.exit(0)
+if used > alloc:
+    print("FAIL: used=%.0fmin > alloc=%.0fmin" % (used, alloc))
+    sys.exit(1)
+print("PASS: used=%.0f/%.0f min (%.0f%%)" % (used, alloc, used / alloc * 100))
+PY

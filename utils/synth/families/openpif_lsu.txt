@@ -1,0 +1,6 @@
+# 家族清单：<name> <path-regex>（P2）
+so_alias	u_so_alias
+l1d	u_l1d
+lq	u_lq
+sq	u_sq
+st_fwd	u_st_fwd

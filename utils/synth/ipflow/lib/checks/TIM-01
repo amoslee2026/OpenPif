@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# TIM-01 — timing:summary 全部块 WNS >= 0(无 setup 违例;degraded 亦计入)
+set -u
+[ -n "${OUT:-}" ] || OUT=.
+f="$OUT/summary.json"
+[ -s "$f" ] || { echo "FAIL: no summary.json"; exit 1; }
+python3 - "$f" <<PY
+import json, sys
+s = json.load(open(sys.argv[1]))
+rows = s.get("rows") or []
+bad = [r for r in rows if (r.get("wns_ns") is not None and r["wns_ns"] < 0)]
+if bad:
+    print("FAIL: %d/%d 块 WNS<0 (%s)" % (len(bad), len(rows),
+        ", ".join(str(r.get("block")) for r in bad[:5]))  )
+    sys.exit(1)
+print("PASS: %d 块 WNS>=0" % len(rows))
+PY

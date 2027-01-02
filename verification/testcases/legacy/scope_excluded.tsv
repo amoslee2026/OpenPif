@@ -1,0 +1,6 @@
+# scope 例外清单（SC-1-01）：清单内用例的 FAIL 不计入判据，但仍出现在 regress.md 主表里
+# 纪律：只允许用户明确批准的 scope 决策；每行必须写 decision 与 date；缺此二列即视为未批准。
+# 变更：任何增删都必须同步 spec/ip/变更记录.md 与本文件 decision 列。
+case	reason	decision	date
+m5_rvv	RVV 未实现（ENABLE_RVV=0、rtl/vector/ 0 文件、misa.V=0），结构上不可能 pass	X-02-01	2026-11-30
+m5_rvv_lmul	同上（RVV LMUL 用例）	X-02-01	2026-11-30

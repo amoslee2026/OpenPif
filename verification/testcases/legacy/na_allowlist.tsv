@@ -1,0 +1,30 @@
+case	reason	scope_ref
+m1_fencei_basic	core 级 harness 无多 hart/相干/DVM（需 cluster 级 TB）	spec/ip/scope.md#3.1
+m2_intr_multi	core harness 无 PIC/CLINT 模型	plan/ongoing/gap_master.md
+m3_pic_core	core harness 无 PIC/CLINT 模型	plan/ongoing/gap_master.md
+m3_vlsu_trap_atomic	core harness 无 PIC/CLINT 模型	plan/ongoing/gap_master.md
+m4_amo_coh	core 级 harness 无多 hart/相干/DVM（需 cluster 级 TB）	spec/ip/scope.md#3.1
+m4_cmo_ring	core 级 harness 无多 hart/相干/DVM（需 cluster 级 TB）	spec/ip/scope.md#3.1
+m4_cmo_x	core 级 harness 无多 hart/相干/DVM（需 cluster 级 TB）	spec/ip/scope.md#3.1
+m4_coh_cmo	core 级 harness 无多 hart/相干/DVM（需 cluster 级 TB）	spec/ip/scope.md#3.1
+m4_coh_cov	core 级 harness 无多 hart/相干/DVM（需 cluster 级 TB）	spec/ip/scope.md#3.1
+m4_coh_dvm	core 级 harness 无多 hart/相干/DVM（需 cluster 级 TB）	spec/ip/scope.md#3.1
+m4_coh_evict	core 级 harness 无多 hart/相干/DVM（需 cluster 级 TB）	spec/ip/scope.md#3.1
+m4_coh_lrsc	core 级 harness 无多 hart/相干/DVM（需 cluster 级 TB）	spec/ip/scope.md#3.1
+m4_coh_mp	core 级 harness 无多 hart/相干/DVM（需 cluster 级 TB）	spec/ip/scope.md#3.1
+m4_coh_sb	core 级 harness 无多 hart/相干/DVM（需 cluster 级 TB）	spec/ip/scope.md#3.1
+m4_coh_sb_relax	core 级 harness 无多 hart/相干/DVM（需 cluster 级 TB）	spec/ip/scope.md#3.1
+m4_smode_fence_cmo	core 级 harness 无多 hart/相干/DVM（需 cluster 级 TB）	spec/ip/scope.md#3.1
+m4_smp_basic	core 级 harness 无多 hart/相干/DVM（需 cluster 级 TB）	spec/ip/scope.md#3.1
+m4_soc_smoke	core 级 harness 无多 hart/相干/DVM（需 cluster 级 TB）	spec/ip/scope.md#3.1
+m5_ace	模块/SoC 级 TB，不是 core ELF 用例	plan/ongoing/gap_master.md
+m5_bus_mlp	core 级 harness 无多 hart/相干/DVM（需 cluster 级 TB）	spec/ip/scope.md#3.1
+m5_bus_mlp_cap	core 级 harness 无多 hart/相干/DVM（需 cluster 级 TB）	spec/ip/scope.md#3.1
+m5_cmo_mp	core 级 harness 无多 hart/相干/DVM（需 cluster 级 TB）	spec/ip/scope.md#3.1
+m5_cmo_mp_conc	core 级 harness 无多 hart/相干/DVM（需 cluster 级 TB）	spec/ip/scope.md#3.1
+m5_coremark	CoreMark 基准跑分（非定向用例；性能口径走 vendor_tb coremark）	spec/ip/scope.md#2.2
+m5_coremark_i1	CoreMark 基准跑分（非定向用例；性能口径走 vendor_tb coremark）	spec/ip/scope.md#2.2
+m5_dbg_apb	模块/SoC 级 TB，不是 core ELF 用例	plan/ongoing/gap_master.md
+m5_dft_cfg	模块/SoC 级 TB，不是 core ELF 用例	plan/ongoing/gap_master.md
+m5_llp_win	core 级 harness 无多 hart/相干/DVM（需 cluster 级 TB）	spec/ip/scope.md#3.1
+m5_lpm	core 级 harness 无多 hart/相干/DVM（需 cluster 级 TB）	spec/ip/scope.md#3.1

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# SDC-01 — SDC 完整性:sdc_check.json 存在且 no_clock/unconstrained 为 0
+# 由 checklist 运行器在 $OUT 下经 bash -c 求值;宏 ${OUT} ${STAGE}。
+set -u
+[ -n "${OUT:-}" ] || OUT=.
+f="$OUT/sdc_check.json"
+[ -s "$f" ] || { echo "FAIL: no sdc_check.json"; exit 1; }
+python3 - "$f" <<PY
+import json, sys
+d = json.load(open(sys.argv[1]))
+bad = [k for k in ("no_clock", "unconstrained_endpoints", "no_path_group")
+       if (d.get(k) or 0) > 0]
+if bad:
+    print("FAIL:", ", ".join(bad))
+    sys.exit(1)
+print("PASS: no_clock=0 uncon=0 nopg=0 (n_blocks=%d)" % (d.get("n_blocks") or 0))
+PY

@@ -1,0 +1,1 @@
+K-W10-6 性能跑分用例（CoreMark, ITERATIONS=10）：拍数远超 regress harness 的 max-cycles 上限（Verilator 实测 1M 拍仍 timeout）⇒ 不进 directed 强制回归；性能口径走 utils/rtl_sim.sh --max-cycles 加大 与 vendor_tb coremark（VCS 签核），转绿并给固定迭代拍数后可删本文件

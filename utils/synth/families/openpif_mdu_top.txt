@@ -1,0 +1,6 @@
+# 家族清单：<name> <path-regex>（P2，2026-12-02）
+# 用途：compile 后按家族定向 report_timing，避免「非 worst 家族没被优化、其数不可引用」。
+# 正则匹配 hier full_name（先试 *_reg*/D，命中 0 再退化为全 pin）。
+mul	u_mul
+div	u_div
+clmul	u_clmul
